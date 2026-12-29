@@ -14,9 +14,9 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createEnergySharingIcon } from "../common/EntropyAndMicrostatesScreenIcons.js";
+import { EntropyKeyboardHelpContent } from "../common/view/EntropyKeyboardHelpContent.js";
 import EntropyAndMicrostatesColors from "../EntropyAndMicrostatesColors.js";
 import { EnergySharingModel } from "./model/EnergySharingModel.js";
-import { EnergySharingKeyboardHelpContent } from "./view/EnergySharingKeyboardHelpContent.js";
 import { EnergySharingScreenView } from "./view/EnergySharingScreenView.js";
 
 // Require tandem to be explicit — accidental omission would break PhET-iO.
@@ -35,7 +35,7 @@ export class EnergySharingScreen extends Screen<EnergySharingModel, EnergySharin
       optionize<EnergySharingScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
-          createKeyboardHelpNode: () => new EnergySharingKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new EntropyKeyboardHelpContent(),
           homeScreenIcon: createEnergySharingIcon(),
           navigationBarIcon: createEnergySharingIcon(),
         },

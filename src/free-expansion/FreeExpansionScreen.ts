@@ -14,9 +14,9 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createFreeExpansionIcon } from "../common/EntropyAndMicrostatesScreenIcons.js";
+import { EntropyKeyboardHelpContent } from "../common/view/EntropyKeyboardHelpContent.js";
 import EntropyAndMicrostatesColors from "../EntropyAndMicrostatesColors.js";
 import { FreeExpansionModel } from "./model/FreeExpansionModel.js";
-import { FreeExpansionKeyboardHelpContent } from "./view/FreeExpansionKeyboardHelpContent.js";
 import { FreeExpansionScreenView } from "./view/FreeExpansionScreenView.js";
 
 // Require tandem to be explicit — accidental omission would break PhET-iO.
@@ -35,7 +35,7 @@ export class FreeExpansionScreen extends Screen<FreeExpansionModel, FreeExpansio
       optionize<FreeExpansionScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
-          createKeyboardHelpNode: () => new FreeExpansionKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new EntropyKeyboardHelpContent(),
           homeScreenIcon: createFreeExpansionIcon(),
           navigationBarIcon: createFreeExpansionIcon(),
         },

@@ -99,6 +99,16 @@ export class StringManager {
     };
   }
 
+  /** Labels shared by several screens. */
+  public getCommonStrings() {
+    return stringProperties.common;
+  }
+
+  /** Visible labels for the Coins screen. */
+  public getCoinsStrings() {
+    return stringProperties.coins;
+  }
+
   /** Accessibility strings for every screen, one group per screen key. */
   public getA11yStrings() {
     return stringProperties.a11y;

@@ -6,61 +6,99 @@
     "energySharing": "Energy Sharing",
     "timeReversal": "Time Reversal"
   },
+  "common": {
+    "observedLegend": "Observed",
+    "predictedLegend": "Counted",
+    "systemA": "A",
+    "systemB": "B"
+  },
+  "coins": {
+    "coinCount": "Coins",
+    "toss": "Toss",
+    "tossMany": "Toss 100",
+    "clearTallies": "Clear Tallies",
+    "showPrediction": "Show Ω(k) / 2ᴺ",
+    "headsLetter": "H",
+    "tailsLetter": "T",
+    "headsAxis": "Number of heads, k",
+    "fractionAxis": "Fraction of tosses",
+    "tossesPattern": "Tosses: {{count}}",
+    "microstatesPattern": "Microstates: 2<sup>{{coins}}</sup> = {{total}}",
+    "currentPattern": "Showing {{word}}: {{heads}} heads",
+    "tableHeading": "Microstates, grouped by number of heads",
+    "columnPattern": "k = {{heads}}",
+    "multiplicityPattern": "Ω = {{value}}",
+    "tooManyPattern": "{{total}} microstates are too many to list, so each number of heads shows only its multiplicity Ω(k) = C(N, k).",
+    "tallyHint": "The number beside each microstate counts how often it came up."
+  },
   "a11y": {
     "coins": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
-        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+        "playArea": "A row of coins sits above a table that lists every microstate, grouped into columns by number of heads. A bar chart shows how often each number of heads came up.",
+        "controlArea": "Controls set the number of coins, toss them once or a hundred times, clear the tallies and show the probability predicted by counting microstates. Time controls toss the coins automatically.",
+        "interactionHint": "Toss the coins many times, then compare the bars with the counted probabilities."
       },
-      "currentDetails": "La simulation est dans son état initial.",
+      "currentDetailsPattern": "{{coins}} coins show {{word}}, {{heads}} heads. {{tosses}} tosses recorded.",
+      "headsFace": "heads",
+      "tailsFace": "tails",
       "controls": {
-        "resetAllHelp": "Ramène la simulation à son état initial."
+        "coinPattern": "Coin {{index}}, {{face}}",
+        "coinHelp": "Turns this coin over. Turning a coin by hand is not recorded.",
+        "coinCountHelp": "Sets how many coins are tossed. Changing it clears the tallies.",
+        "tossHelp": "Tosses every coin once and records the result.",
+        "tossManyHelp": "Tosses every coin 100 times and records every result.",
+        "clearTalliesHelp": "Clears every recorded toss.",
+        "showPredictionHelp": "Marks the probability of each number of heads, found by counting microstates.",
+        "resetAllHelp": "Returns the coins, tallies and settings to their starting state."
       },
       "responses": {
-        "resetAll": "La simulation a été réinitialisée à son état initial."
+        "tossedPattern": "Tossed {{word}}, {{heads}} heads.",
+        "tossedManyPattern": "{{count}} tosses recorded in all. The most common number of heads is {{heads}}.",
+        "flippedPattern": "Coin {{index}} now shows {{face}}. The coins show {{word}}.",
+        "cleared": "Tallies cleared.",
+        "resetAll": "Coins reset."
       }
     },
     "freeExpansion": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
-        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+        "playArea": "The play area shows the main simulation content.",
+        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
+        "interactionHint": "Explore the simulation by interacting with its controls."
       },
-      "currentDetails": "La simulation est dans son état initial.",
+      "currentDetails": "The simulation is in its initial state.",
       "controls": {
-        "resetAllHelp": "Ramène la simulation à son état initial."
+        "resetAllHelp": "Returns the simulation to its starting state."
       },
       "responses": {
-        "resetAll": "La simulation a été réinitialisée à son état initial."
+        "resetAll": "Simulation reset to its initial state."
       }
     },
     "energySharing": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
-        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+        "playArea": "The play area shows the main simulation content.",
+        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
+        "interactionHint": "Explore the simulation by interacting with its controls."
       },
-      "currentDetails": "La simulation est dans son état initial.",
+      "currentDetails": "The simulation is in its initial state.",
       "controls": {
-        "resetAllHelp": "Ramène la simulation à son état initial."
+        "resetAllHelp": "Returns the simulation to its starting state."
       },
       "responses": {
-        "resetAll": "La simulation a été réinitialisée à son état initial."
+        "resetAll": "Simulation reset to its initial state."
       }
     },
     "timeReversal": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
-        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+        "playArea": "The play area shows the main simulation content.",
+        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
+        "interactionHint": "Explore the simulation by interacting with its controls."
       },
-      "currentDetails": "La simulation est dans son état initial.",
+      "currentDetails": "The simulation is in its initial state.",
       "controls": {
-        "resetAllHelp": "Ramène la simulation à son état initial."
+        "resetAllHelp": "Returns the simulation to its starting state."
       },
       "responses": {
-        "resetAll": "La simulation a été réinitialisée à son état initial."
+        "resetAll": "Simulation reset to its initial state."
       }
     }
   },

@@ -1,40 +1,41 @@
 /**
  * CoinsScreenSummaryContent.ts
  *
- * The accessible screen summary read by screen readers (SceneryStack's
- * Interactive Description). It appears at the top of the parallel DOM and gives
- * a non-visual user a way to orient themselves and to re-read the simulation's
- * current state at any time.
- *
- * A summary has four regions (all optional, but provide at least the first
- * three in every sim for consistency across OpenLyceum):
- *   - playAreaContent       — what the play area contains
- *   - controlAreaContent    — what the controls do
- *   - currentDetailsContent — a LIVE paragraph describing current state
- *   - interactionHintContent — a short hint on how to get started
- *
- * ── Making "current details" live ─────────────────────────────────────────────
- * The template has no model state, so currentDetails is a static string. In a
- * real sim, build a DerivedProperty over the relevant model Properties and pass
- * it as `currentDetailsContent` so the paragraph updates as the sim runs.
- * See LunarLander/src/.../LunarLanderScreenSummaryContent.ts for the pattern.
- * If that DerivedProperty (or any Multilink) is owned by a short-lived object,
- * dispose it on teardown — see the commented dispose() stub in CoinsScreenView.
+ * Screen summary for Coins, with a live description of the coins and tallies.
  */
+
+import { DerivedProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { CoinsModel } from "../model/CoinsModel.js";
+import { localizedWord } from "./coinsDescriptions.js";
 
 export class CoinsScreenSummaryContent extends ScreenSummaryContent {
-  // `model` is unused in the template but kept in the signature so real sims can
-  // derive a live currentDetailsContent from it without changing call sites.
-  public constructor(_model: CoinsModel) {
+  public constructor(model: CoinsModel) {
     const a11y = StringManager.getInstance().getCoinsA11yStrings();
-
+    const strings = StringManager.getInstance().getCoinsStrings();
+    const currentDetailsProperty = new DerivedProperty(
+      [
+        model.microstateProperty,
+        model.coinCountProperty,
+        model.tossCountProperty,
+        a11y.currentDetailsPatternStringProperty,
+        strings.headsLetterStringProperty,
+        strings.tailsLetterStringProperty,
+      ],
+      (microstate, coins, tosses, pattern) =>
+        StringUtils.fillIn(pattern, {
+          coins,
+          word: localizedWord(microstate, coins),
+          heads: model.headCountProperty.value,
+          tosses,
+        }),
+    );
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
-      currentDetailsContent: a11y.currentDetailsStringProperty,
+      currentDetailsContent: currentDetailsProperty,
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
   }

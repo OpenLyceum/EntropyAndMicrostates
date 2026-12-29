@@ -14,9 +14,9 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createCoinsIcon } from "../common/EntropyAndMicrostatesScreenIcons.js";
+import { EntropyKeyboardHelpContent } from "../common/view/EntropyKeyboardHelpContent.js";
 import EntropyAndMicrostatesColors from "../EntropyAndMicrostatesColors.js";
 import { CoinsModel } from "./model/CoinsModel.js";
-import { CoinsKeyboardHelpContent } from "./view/CoinsKeyboardHelpContent.js";
 import { CoinsScreenView } from "./view/CoinsScreenView.js";
 
 // Require tandem to be explicit — accidental omission would break PhET-iO.
@@ -35,7 +35,7 @@ export class CoinsScreen extends Screen<CoinsModel, CoinsScreenView> {
       optionize<CoinsScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
-          createKeyboardHelpNode: () => new CoinsKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new EntropyKeyboardHelpContent(),
           homeScreenIcon: createCoinsIcon(),
           navigationBarIcon: createCoinsIcon(),
         },

@@ -14,9 +14,9 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createTimeReversalIcon } from "../common/EntropyAndMicrostatesScreenIcons.js";
+import { EntropyKeyboardHelpContent } from "../common/view/EntropyKeyboardHelpContent.js";
 import EntropyAndMicrostatesColors from "../EntropyAndMicrostatesColors.js";
 import { TimeReversalModel } from "./model/TimeReversalModel.js";
-import { TimeReversalKeyboardHelpContent } from "./view/TimeReversalKeyboardHelpContent.js";
 import { TimeReversalScreenView } from "./view/TimeReversalScreenView.js";
 
 // Require tandem to be explicit — accidental omission would break PhET-iO.
@@ -35,7 +35,7 @@ export class TimeReversalScreen extends Screen<TimeReversalModel, TimeReversalSc
       optionize<TimeReversalScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
-          createKeyboardHelpNode: () => new TimeReversalKeyboardHelpContent(),
+          createKeyboardHelpNode: () => new EntropyKeyboardHelpContent(),
           homeScreenIcon: createTimeReversalIcon(),
           navigationBarIcon: createTimeReversalIcon(),
         },
