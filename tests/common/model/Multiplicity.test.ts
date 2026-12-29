@@ -2,23 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   binomial,
   einsteinMultiplicity,
-  lnBinomial,
   lnEinsteinMultiplicity,
-  lnFactorial,
   mostProbableSplits,
   splitProbabilities,
 } from "../../../src/common/model/Multiplicity.js";
 
 describe("Multiplicity", () => {
   it("counts factorials and binomials exactly", () => {
-    expect(lnFactorial(0)).toBe(0);
-    expect(Math.exp(lnFactorial(5))).toBeCloseTo(120, 9);
     expect(binomial(4, 2)).toBe(6);
     expect(binomial(10, 5)).toBe(252);
     expect(binomial(52, 5)).toBe(2598960);
     expect(binomial(5, -1)).toBe(0);
     expect(binomial(5, 6)).toBe(0);
-    expect(lnBinomial(60, 30)).toBeCloseTo(Math.log(binomial(60, 30)), 9);
+    // ln C(60, 30) as the multiplicity of 31 oscillators sharing 30 quanta.
+    expect(lnEinsteinMultiplicity(31, 30)).toBeCloseTo(Math.log(binomial(60, 30)), 9);
+    expect(lnEinsteinMultiplicity(1, 0)).toBe(0);
   });
 
   it("sums each row of Pascal's triangle to 2^n", () => {

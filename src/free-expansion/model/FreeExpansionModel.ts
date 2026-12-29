@@ -44,7 +44,7 @@ const MAX_SUBSTEP = 1 / 30;
 export type FractionSample = { readonly time: number; readonly fractionA: number; readonly fractionB: number };
 
 /** The box that fluctuates more as a fraction of its size: the one with fewer particles. */
-export function expectedAnswer(countA: number, countB: number): FluctuationPrediction {
+function expectedAnswer(countA: number, countB: number): FluctuationPrediction {
   return countA === countB ? "same" : countA < countB ? "A" : "B";
 }
 

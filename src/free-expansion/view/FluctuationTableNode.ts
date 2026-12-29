@@ -136,6 +136,40 @@ export class FluctuationTableNode extends VBox {
     const percent = (fraction: number) =>
       StringUtils.fillIn(strings.percentPatternStringProperty, { value: formatPercent(fraction) });
 
+    const dash = "—";
+    const updateMeasured = (ready: boolean) => {
+      sigmaA.string = ready ? toFixed(model.statisticsA.standardDeviation, 3) : dash;
+      sigmaB.string = ready ? toFixed(model.statisticsB.standardDeviation, 3) : dash;
+      allLeftA.string = ready ? percent(model.statisticsA.allLeftFraction) : dash;
+      allLeftB.string = ready ? percent(model.statisticsB.allLeftFraction) : dash;
+    };
+    const updateTheory = (visible: boolean) => {
+      const countA = model.particleCountAProperty.value;
+      const countB = model.particleCountBProperty.value;
+      theorySigmaA.string = toFixed(predictedFluctuation(countA), 3);
+      theorySigmaB.string = toFixed(predictedFluctuation(countB), 3);
+      theoryAllLeftA.string = percent(2 ** -countA);
+      theoryAllLeftB.string = percent(2 ** -countB);
+      for (const node of theoryNodes) {
+        node.visible = visible;
+      }
+    };
+    const updateVerdict = (ready: boolean, verdictReady: boolean) => {
+      if (verdictReady) {
+        const { verdict, result, right } = fluctuationVerdict(model);
+        verdictText.string = `${verdict} ${result}`;
+        const noPrediction = model.lockedPredictionProperty.value === "none";
+        verdictText.fill = noPrediction
+          ? EntropyAndMicrostatesColors.accentColorProperty
+          : right
+            ? EntropyAndMicrostatesColors.successColorProperty
+            : EntropyAndMicrostatesColors.warningColorProperty;
+      } else {
+        verdictText.string = ready ? strings.inconclusiveStringProperty.value : "";
+        verdictText.fill = EntropyAndMicrostatesColors.textColorProperty;
+      }
+    };
+
     const multilink = Multilink.multilink(
       [
         model.sampleCountProperty,
@@ -150,35 +184,9 @@ export class FluctuationTableNode extends VBox {
       ],
       (samples, expanded, showTheory, ready, verdictReady, samplesString, waitingString) => {
         status.string = samples > 0 ? samplesString : waitingString;
-        const dash = "—";
-        sigmaA.string = ready ? toFixed(model.statisticsA.standardDeviation, 3) : dash;
-        sigmaB.string = ready ? toFixed(model.statisticsB.standardDeviation, 3) : dash;
-        allLeftA.string = ready ? percent(model.statisticsA.allLeftFraction) : dash;
-        allLeftB.string = ready ? percent(model.statisticsB.allLeftFraction) : dash;
-        const countA = model.particleCountAProperty.value;
-        const countB = model.particleCountBProperty.value;
-        theorySigmaA.string = toFixed(predictedFluctuation(countA), 3);
-        theorySigmaB.string = toFixed(predictedFluctuation(countB), 3);
-        theoryAllLeftA.string = percent(2 ** -countA);
-        theoryAllLeftB.string = percent(2 ** -countB);
-        for (const node of theoryNodes) {
-          node.visible = expanded && showTheory;
-        }
-        if (ready && !verdictReady) {
-          verdictText.string = strings.inconclusiveStringProperty.value;
-          verdictText.fill = EntropyAndMicrostatesColors.textColorProperty;
-        } else if (verdictReady) {
-          const { verdict, result, right } = fluctuationVerdict(model);
-          verdictText.string = `${verdict} ${result}`;
-          verdictText.fill =
-            model.lockedPredictionProperty.value === "none"
-              ? EntropyAndMicrostatesColors.accentColorProperty
-              : right
-                ? EntropyAndMicrostatesColors.successColorProperty
-                : EntropyAndMicrostatesColors.warningColorProperty;
-        } else {
-          verdictText.string = "";
-        }
+        updateMeasured(ready);
+        updateTheory(expanded && showTheory);
+        updateVerdict(ready, verdictReady);
       },
     );
     this.disposeTable = () => {

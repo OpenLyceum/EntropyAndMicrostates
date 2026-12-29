@@ -11,7 +11,7 @@ import type { Random } from "scenerystack/dot";
 import { BOX_ASPECT } from "../../EntropyAndMicrostatesConstants.js";
 
 /** x of the partition, the middle of the box. */
-export const PARTITION_X = BOX_ASPECT / 2;
+const PARTITION_X = BOX_ASPECT / 2;
 
 /** Reflect a coordinate into [min, max], folding as many times as needed. */
 function reflect(position: number, velocity: number, min: number, max: number): [number, number] {

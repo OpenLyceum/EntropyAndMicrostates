@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CoinsModel, headCountOf, microstatesWithHeads, microstateWord } from "../../../src/coins/model/CoinsModel.js";
+import { CoinsModel, microstatesWithHeads, microstateWord } from "../../../src/coins/model/CoinsModel.js";
 
 describe("CoinsModel", () => {
   it("lists every microstate in its head-count column", () => {
@@ -16,7 +16,6 @@ describe("CoinsModel", () => {
       total += microstatesWithHeads(6, heads).length;
     }
     expect(total).toBe(64);
-    expect(headCountOf(0b1011)).toBe(3);
   });
 
   it("turns one coin by hand without recording it", () => {

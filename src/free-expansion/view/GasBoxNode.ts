@@ -103,8 +103,3 @@ export class GasBoxNode extends Node {
     super.dispose();
   }
 }
-
-/** The left count of a box, for descriptions. */
-export function leftCountOf(model: FreeExpansionModel, side: BoxSide): number {
-  return (side === "A" ? model.boxA : model.boxB).leftCount();
-}

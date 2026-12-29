@@ -57,7 +57,7 @@ export type ReversalTrial = {
  * Disks on a grid in the left half of the box, with velocities drawn from a
  * two-dimensional Maxwell distribution and the total momentum removed.
  */
-export function createInitialGas(count: number, random: Random): HardDiskGas {
+function createInitialGas(count: number, random: Random): HardDiskGas {
   const gas = new HardDiskGas(count, DISK_RADIUS);
   const columns = Math.ceil(Math.sqrt(count));
   const rows = Math.ceil(count / columns);

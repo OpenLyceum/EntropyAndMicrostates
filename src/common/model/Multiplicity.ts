@@ -10,7 +10,7 @@ import { roundSymmetric } from "scenerystack/dot";
 const lnFactorialCache: number[] = [0];
 
 /** ln(n!) for a non-negative integer n, summed exactly and cached. */
-export function lnFactorial(n: number): number {
+function lnFactorial(n: number): number {
   if (!Number.isInteger(n) || n < 0) {
     throw new Error(`lnFactorial: n must be a non-negative integer, got ${n}`);
   }
@@ -21,7 +21,7 @@ export function lnFactorial(n: number): number {
 }
 
 /** ln C(n, k); −∞ when k is outside 0…n. */
-export function lnBinomial(n: number, k: number): number {
+function lnBinomial(n: number, k: number): number {
   if (k < 0 || k > n) {
     return Number.NEGATIVE_INFINITY;
   }

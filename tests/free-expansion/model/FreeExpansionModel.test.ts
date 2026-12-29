@@ -2,7 +2,7 @@ import { Random } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
 import { EXPANSION_SAMPLE_INTERVAL, EXPANSION_TRANSIENT } from "../../../src/EntropyAndMicrostatesConstants.js";
 import { predictedFluctuation } from "../../../src/free-expansion/model/FluctuationStatistics.js";
-import { expectedAnswer, FreeExpansionModel } from "../../../src/free-expansion/model/FreeExpansionModel.js";
+import { FreeExpansionModel } from "../../../src/free-expansion/model/FreeExpansionModel.js";
 import { IdealGasBox } from "../../../src/free-expansion/model/IdealGasBox.js";
 
 /** Run the model for `seconds` of simulation time in frames of `frame` seconds. */
@@ -34,9 +34,14 @@ describe("IdealGasBox", () => {
 
 describe("FreeExpansionModel", () => {
   it("names the box with fewer particles as the one that fluctuates more", () => {
-    expect(expectedAnswer(10, 400)).toBe("A");
-    expect(expectedAnswer(400, 10)).toBe("B");
-    expect(expectedAnswer(40, 40)).toBe("same");
+    const model = new FreeExpansionModel();
+    expect(model.answer).toBe("A");
+    model.particleCountAProperty.value = 400;
+    model.particleCountBProperty.value = 10;
+    expect(model.answer).toBe("B");
+    model.particleCountBProperty.value = 400;
+    expect(model.answer).toBe("same");
+    model.dispose();
   });
 
   it("locks the prediction when the partitions come out", () => {

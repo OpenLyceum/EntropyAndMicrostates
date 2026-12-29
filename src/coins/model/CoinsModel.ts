@@ -25,7 +25,7 @@ import {
 } from "../../EntropyAndMicrostatesConstants.js";
 
 /** Number of heads in a microstate index. */
-export function headCountOf(microstate: number): number {
+function headCountOf(microstate: number): number {
   let count = 0;
   for (let bits = microstate; bits > 0; bits >>= 1) {
     count += bits & 1;

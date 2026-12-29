@@ -1,8 +1,7 @@
-import { Random } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
 import { BOX_ASPECT, DISK_RADIUS } from "../../../src/EntropyAndMicrostatesConstants.js";
 import type { HardDiskGas } from "../../../src/time-reversal/model/HardDiskGas.js";
-import { createInitialGas, TimeReversalModel } from "../../../src/time-reversal/model/TimeReversalModel.js";
+import { TimeReversalModel } from "../../../src/time-reversal/model/TimeReversalModel.js";
 
 /** Run forward to T in 1/60 s frames, reverse, then run until the return is complete. */
 function reverseAt(model: TimeReversalModel, reversalTime: number): void {
@@ -34,7 +33,9 @@ function expectNoOverlap(gas: HardDiskGas): void {
 
 describe("HardDiskGas", () => {
   it("conserves energy and keeps the disks apart and inside the box", () => {
-    const gas = createInitialGas(24, new Random({ seed: 3 }));
+    const model = new TimeReversalModel();
+    model.diskCountProperty.value = 24;
+    const gas = model.initial.copy();
     const energy = gas.kineticEnergy();
     for (let i = 0; i < 300; i++) {
       gas.advance(1 / 30);
@@ -45,8 +46,7 @@ describe("HardDiskGas", () => {
   });
 
   it("gives nearly the same motion whatever the frame length", () => {
-    const random = new Random({ seed: 5 });
-    const a = createInitialGas(10, random);
+    const a = new TimeReversalModel().initial.copy();
     const b = a.copy();
     for (let i = 0; i < 180; i++) {
       a.advance(1 / 60);
@@ -58,7 +58,7 @@ describe("HardDiskGas", () => {
   });
 
   it("turns a velocity without changing the energy", () => {
-    const gas = createInitialGas(4, new Random({ seed: 9 }));
+    const gas = new TimeReversalModel().initial.copy();
     const energy = gas.kineticEnergy();
     gas.rotateVelocity(0, 1e-3);
     expect(gas.kineticEnergy()).toBeCloseTo(energy, 14);

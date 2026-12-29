@@ -51,6 +51,8 @@ export type SplitCheck = {
 };
 
 /**
+ * @internal Exported so tests can check that every microstate is drawn equally often.
+ *
  * A uniformly random way to put `quanta` quanta in `oscillators` oscillators:
  * choose which of the quanta + oscillators − 1 slots of a stars-and-bars row are bars.
  */
