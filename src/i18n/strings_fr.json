@@ -10,7 +10,13 @@
     "observedLegend": "Observed",
     "predictedLegend": "Counted",
     "systemA": "A",
-    "systemB": "B"
+    "systemB": "B",
+    "predictionHeading": "Prediction",
+    "predictionRight": "Your prediction was right.",
+    "predictionWrong": "Your prediction was wrong.",
+    "noPrediction": "You made no prediction.",
+    "timeAxis": "Time (s)",
+    "restart": "Restart"
   },
   "coins": {
     "coinCount": "Coins",
@@ -30,6 +36,31 @@
     "multiplicityPattern": "Ω = {{value}}",
     "tooManyPattern": "{{total}} microstates are too many to list, so each number of heads shows only its multiplicity Ω(k) = C(N, k).",
     "tallyHint": "The number beside each microstate counts how often it came up."
+  },
+  "freeExpansion": {
+    "boxTitlePattern": "Box {{box}}: {{count}} particles",
+    "leftReadoutPattern": "Left half: {{left}} of {{count}} ({{fraction}})",
+    "predictionQuestion": "Which box’s left fraction will fluctuate more, relative to its size?",
+    "boxA": "Box A",
+    "boxB": "Box B",
+    "same": "About the same",
+    "removePartitions": "Remove Partitions",
+    "particlesA": "Particles in box A",
+    "particlesB": "Particles in box B",
+    "showTheory": "Show 1/(2√N) and 2⁻ᴺ",
+    "fractionAxis": "Fraction on the left",
+    "measurementHeading": "Fluctuations",
+    "samplesPattern": "Samples: {{count}}",
+    "waitingPattern": "Sampling starts {{seconds}} s after the partitions come out.",
+    "sigmaLabel": "Std. dev. of left fraction",
+    "allLeftLabel": "All on the left",
+    "theorySigmaLabel": "1/(2√N)",
+    "theoryAllLeftLabel": "2⁻ᴺ",
+    "percentPattern": "{{value}}%",
+    "moreA": "Box A fluctuates more, relative to its size.",
+    "moreB": "Box B fluctuates more, relative to its size.",
+    "moreSame": "Both boxes fluctuate about the same.",
+    "timePattern": "Time since removal: {{time}} s"
   },
   "a11y": {
     "coins": {
@@ -61,16 +92,26 @@
     },
     "freeExpansion": {
       "screenSummary": {
-        "playArea": "The play area shows the main simulation content.",
-        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
-        "interactionHint": "Explore the simulation by interacting with its controls."
+        "playArea": "Two boxes of gas, A and B, start with all their particles in the left half behind a partition. A graph tracks the fraction of each box’s particles on the left, and a table compares their fluctuations.",
+        "controlArea": "Controls record a prediction, remove both partitions, restart, set the number of particles in each box and show the predicted fluctuations. Time controls run the gas.",
+        "interactionHint": "Predict which box will fluctuate more relative to its size, then remove the partitions."
       },
-      "currentDetails": "The simulation is in its initial state.",
+      "readyDetailsPattern": "Box A holds {{countA}} particles and box B holds {{countB}}, all behind their partitions.",
+      "expandedDetailsPattern": "Partitions removed {{time}} seconds ago. Box A has {{leftA}} of {{countA}} particles on the left; box B has {{leftB}} of {{countB}}.",
       "controls": {
-        "resetAllHelp": "Returns the simulation to its starting state."
+        "predictionHelp": "Choose which box you expect to fluctuate more as a fraction of its size.",
+        "removePartitionsHelp": "Removes both partitions at once and starts the gas. Your prediction is recorded.",
+        "restartHelp": "Puts new particles behind the partitions and clears the measurement.",
+        "particlesAHelp": "Sets how many particles box A holds. Changing it restarts both boxes.",
+        "particlesBHelp": "Sets how many particles box B holds. Changing it restarts both boxes.",
+        "showTheoryHelp": "Shows the standard deviation and all-left probability predicted for independent particles.",
+        "resetAllHelp": "Returns both boxes, the prediction and the settings to their starting state."
       },
       "responses": {
-        "resetAll": "Simulation reset to its initial state."
+        "removed": "Partitions removed. The gas spreads into both halves.",
+        "restarted": "New particles placed behind the partitions.",
+        "statisticsReadyPattern": "{{verdict}} Measured standard deviation: box A {{sigmaA}}, box B {{sigmaB}}. {{result}}",
+        "resetAll": "Both boxes reset."
       }
     },
     "energySharing": {

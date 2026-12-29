@@ -9,7 +9,13 @@ import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, type Range } from "scenerystack/dot";
 import { type Node, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
-import { type AquaRadioButtonGroupItem, Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import {
+  type AquaRadioButtonGroupItem,
+  Checkbox,
+  RectangularRadioButtonGroup,
+  type RectangularRadioButtonGroupItem,
+  VerticalAquaRadioButtonGroup,
+} from "scenerystack/sun";
 import EntropyAndMicrostatesColors from "../../EntropyAndMicrostatesColors.js";
 import { CONTROL_PANEL_WIDTH, CONTROL_SPACING, FONTS } from "../../EntropyAndMicrostatesConstants.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../EntropyAndMicrostatesButtonOptions.js";
@@ -116,4 +122,47 @@ export function createHeading(label: TReadOnlyProperty<string>): Text {
 /** Stacks panel rows with the shared spacing. */
 export function panelColumn(children: Node[]): VBox {
   return new VBox({ spacing: CONTROL_SPACING, align: "left", children });
+}
+
+/** A titled row of small rectangular buttons, one per allowed whole-number value. */
+export function createValueButtonRow(
+  property: Property<number>,
+  values: readonly number[],
+  title: TReadOnlyProperty<string>,
+  helpText: TReadOnlyProperty<string>,
+): VBox {
+  const items: RectangularRadioButtonGroupItem<number>[] = values.map((value) => ({
+    value,
+    createNode: () =>
+      new Text(`${value}`, { font: FONTS.SMALL, fill: EntropyAndMicrostatesColors.controlSurfaceTextColorProperty }),
+    options: { accessibleName: `${value}` },
+  }));
+  const group = new RectangularRadioButtonGroup(property, items, {
+    orientation: "horizontal",
+    spacing: 3,
+    radioButtonOptions: {
+      baseColor: EntropyAndMicrostatesColors.controlSurfaceColorProperty,
+      xMargin: 4,
+      yMargin: 3,
+      buttonAppearanceStrategyOptions: {
+        selectedStroke: EntropyAndMicrostatesColors.accentColorProperty,
+        selectedLineWidth: 2.5,
+      },
+    },
+    accessibleName: title,
+    accessibleHelpText: helpText,
+    maxWidth: PANEL_CONTENT_WIDTH,
+  });
+  return new VBox({
+    align: "left",
+    spacing: 4,
+    children: [
+      new Text(title, {
+        font: FONTS.LABEL,
+        fill: EntropyAndMicrostatesColors.textColorProperty,
+        maxWidth: PANEL_CONTENT_WIDTH,
+      }),
+      group,
+    ],
+  });
 }

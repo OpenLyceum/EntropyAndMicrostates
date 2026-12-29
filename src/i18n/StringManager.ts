@@ -109,6 +109,11 @@ export class StringManager {
     return stringProperties.coins;
   }
 
+  /** Visible labels for the Free Expansion screen. */
+  public getFreeExpansionStrings() {
+    return stringProperties.freeExpansion;
+  }
+
   /** Accessibility strings for every screen, one group per screen key. */
   public getA11yStrings() {
     return stringProperties.a11y;
