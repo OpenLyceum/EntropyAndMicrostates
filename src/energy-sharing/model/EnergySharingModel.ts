@@ -1,53 +1,275 @@
 /**
  * EnergySharingModel.ts
  *
- * The top-level model for the simulation screen.
+ * Two Einstein solids, A and B, share q energy quanta. A microstate lists the
+ * quanta in every oscillator. Students set the split q_A by hand and read the
+ * multiplicities Ω_A(q_A) and Ω_B(q − q_A), or let the solids exchange energy.
  *
- * Add your simulation's state here using reactive Property objects from
- * scenerystack/axon. The view observes these properties and updates automatically.
- *
- * ── Example ──────────────────────────────────────────────────────────────────
- *   import { BooleanProperty, NumberProperty } from "scenerystack/axon";
- *
- *   public readonly isRunningProperty = new BooleanProperty(false);
- *   public readonly timeProperty = new NumberProperty(0);    // seconds
- *
- * ── Step cycle ────────────────────────────────────────────────────────────────
- * The Sim calls step(dt) on every animation frame. Advance your model state
- * in that method (e.g. integrate equations, update positions).
- *
- * ── Reset ─────────────────────────────────────────────────────────────────────
- * reset() is called when the user presses Reset All. Call .reset() on every
- * Property declared here.
+ * Each exchange step picks an ordered pair of distinct oscillators at random and
+ * moves one quantum from the first to the second, if the first has one; otherwise
+ * nothing moves but the step still counts. The proposal is symmetric, so in the
+ * long run every microstate of the combined solid is equally likely and the
+ * split q_A is visited in proportion to Ω_A Ω_B. (Moving a randomly chosen
+ * quantum instead would treat quanta as distinguishable and bias the result.)
  */
+
+import { BooleanProperty, Emitter, NumberProperty, Property } from "scenerystack/axon";
+import { Random, Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
+import { TimeSpeed } from "scenerystack/scenery-phet";
+import { einsteinMultiplicity, lnEinsteinMultiplicity, splitProbabilities } from "../../common/model/Multiplicity.js";
 import { TimeModel } from "../../common/TimeModel.js";
+import {
+  ENERGY_SHARING_SEED,
+  EXCHANGE_RATE,
+  OSCILLATOR_COUNT_A_DEFAULT,
+  OSCILLATOR_COUNT_B_DEFAULT,
+  OSCILLATOR_COUNT_RANGE,
+  QUANTA_DEFAULT,
+  QUANTA_RANGE,
+} from "../../EntropyAndMicrostatesConstants.js";
+
+/**
+ * A uniformly random way to put `quanta` quanta in `oscillators` oscillators:
+ * choose which of the quanta + oscillators − 1 slots of a stars-and-bars row are bars.
+ */
+export function randomDistribution(quanta: number, oscillators: number, random: Random): number[] {
+  const result = new Array<number>(oscillators).fill(0);
+  if (oscillators === 1) {
+    result[0] = quanta;
+    return result;
+  }
+  const slots = quanta + oscillators - 1;
+  // Pick oscillators − 1 bar positions without replacement (selection sampling).
+  let barsLeft = oscillators - 1;
+  let oscillator = 0;
+  for (let slot = 0; slot < slots; slot++) {
+    const slotsLeft = slots - slot;
+    if (random.nextDouble() * slotsLeft < barsLeft) {
+      barsLeft--;
+      oscillator++;
+    } else {
+      result[oscillator] = (result[oscillator] as number) + 1;
+    }
+  }
+  return result;
+}
 
 export class EnergySharingModel implements TModel {
-  public readonly timer = new TimeModel();
+  public readonly timer = new TimeModel({
+    timeSpeedMultipliers: new Map([
+      [TimeSpeed.FAST, 20],
+      [TimeSpeed.NORMAL, 1],
+    ]),
+  });
 
-  /**
-   * Resets all model state to initial values.
-   * Called when the user presses the Reset All button.
-   */
+  public readonly oscillatorsAProperty = new NumberProperty(OSCILLATOR_COUNT_A_DEFAULT, {
+    range: OSCILLATOR_COUNT_RANGE,
+    numberType: "Integer",
+  });
+  public readonly oscillatorsBProperty = new NumberProperty(OSCILLATOR_COUNT_B_DEFAULT, {
+    range: OSCILLATOR_COUNT_RANGE,
+    numberType: "Integer",
+  });
+  public readonly totalQuantaProperty = new NumberProperty(QUANTA_DEFAULT, {
+    range: QUANTA_RANGE,
+    numberType: "Integer",
+  });
+  /** Quanta in solid A. Setting it by hand spreads that many quanta at random over A. */
+  public readonly quantaAProperty: NumberProperty;
+
+  /** Whether the probability of every split, Ω_A Ω_B / Ω_total, is drawn over the visits. */
+  public readonly showProbabilitiesProperty = new BooleanProperty(false);
+
+  /** Exchange steps that ended at each split q_A = 0…q. */
+  public readonly visitTallyProperty: Property<readonly number[]>;
+  public readonly stepCountProperty = new NumberProperty(0, { numberType: "Integer" });
+
+  /** Fires whenever any oscillator's quanta change. */
+  public readonly quantaChangedEmitter = new Emitter();
+
+  /** Quanta in each oscillator of A, then B. */
+  public quantaInA: number[] = [];
+  public quantaInB: number[] = [];
+
+  private readonly random = new Random({ seed: ENERGY_SHARING_SEED });
+  private stepAccumulator = 0;
+  private exchanging = false;
+
+  public constructor() {
+    this.quantaAProperty = new NumberProperty(QUANTA_DEFAULT, {
+      numberType: "Integer",
+      range: new Range(0, QUANTA_DEFAULT),
+    });
+    this.visitTallyProperty = new Property<readonly number[]>([]);
+    this.quantaAProperty.lazyLink((quantaA) => {
+      if (!this.exchanging) {
+        this.distribute(quantaA);
+      }
+    });
+    const rebuild = () => this.rebuild();
+    this.oscillatorsAProperty.lazyLink(rebuild);
+    this.oscillatorsBProperty.lazyLink(rebuild);
+    this.totalQuantaProperty.lazyLink(rebuild);
+    this.rebuild();
+  }
+
+  public get totalQuanta(): number {
+    return this.totalQuantaProperty.value;
+  }
+
+  public get quantaA(): number {
+    return this.quantaAProperty.value;
+  }
+
+  public get quantaB(): number {
+    return this.totalQuanta - this.quantaA;
+  }
+
+  public get multiplicityA(): number {
+    return einsteinMultiplicity(this.oscillatorsAProperty.value, this.quantaA);
+  }
+
+  public get multiplicityB(): number {
+    return einsteinMultiplicity(this.oscillatorsBProperty.value, this.quantaB);
+  }
+
+  /** Microstates of the combined solid with the current split. */
+  public get product(): number {
+    return this.multiplicityA * this.multiplicityB;
+  }
+
+  /** ln(Ω_A Ω_B), the entropy of the current split in units of k. */
+  public get entropy(): number {
+    return (
+      lnEinsteinMultiplicity(this.oscillatorsAProperty.value, this.quantaA) +
+      lnEinsteinMultiplicity(this.oscillatorsBProperty.value, this.quantaB)
+    );
+  }
+
+  /** Microstates of the combined solid over every split. */
+  public get totalMultiplicity(): number {
+    return einsteinMultiplicity(this.oscillatorsAProperty.value + this.oscillatorsBProperty.value, this.totalQuanta);
+  }
+
+  public probabilities(): number[] {
+    return splitProbabilities(this.oscillatorsAProperty.value, this.oscillatorsBProperty.value, this.totalQuanta);
+  }
+
+  /** Fraction of exchange steps that ended at each split (all zero before any step). */
+  public visitFractions(): number[] {
+    const steps = this.stepCountProperty.value;
+    return this.visitTallyProperty.value.map((count) => (steps > 0 ? count / steps : 0));
+  }
+
+  /** One exchange attempt between a random ordered pair of distinct oscillators. */
+  public exchangeOnce(): void {
+    this.exchangeMany(1);
+  }
+
+  public exchangeMany(count: number): void {
+    const sizeA = this.quantaInA.length;
+    const total = sizeA + this.quantaInB.length;
+    if (total < 2) {
+      return;
+    }
+    const tally = [...this.visitTallyProperty.value];
+    let quantaA = this.quantaA;
+    for (let attempt = 0; attempt < count; attempt++) {
+      const donor = this.random.nextInt(total);
+      let receiver = this.random.nextInt(total - 1);
+      if (receiver >= donor) {
+        receiver++;
+      }
+      const donorArray = donor < sizeA ? this.quantaInA : this.quantaInB;
+      const donorIndex = donor < sizeA ? donor : donor - sizeA;
+      if ((donorArray[donorIndex] as number) > 0) {
+        const receiverArray = receiver < sizeA ? this.quantaInA : this.quantaInB;
+        const receiverIndex = receiver < sizeA ? receiver : receiver - sizeA;
+        donorArray[donorIndex] = (donorArray[donorIndex] as number) - 1;
+        receiverArray[receiverIndex] = (receiverArray[receiverIndex] as number) + 1;
+        quantaA += (receiver < sizeA ? 1 : 0) - (donor < sizeA ? 1 : 0);
+      }
+      tally[quantaA] = (tally[quantaA] ?? 0) + 1;
+    }
+    this.visitTallyProperty.value = tally;
+    this.stepCountProperty.value += count;
+    this.exchanging = true;
+    this.quantaAProperty.value = quantaA;
+    this.exchanging = false;
+    this.quantaChangedEmitter.emit();
+  }
+
+  public clearTallies(): void {
+    this.stepAccumulator = 0;
+    this.stepCountProperty.value = 0;
+    this.visitTallyProperty.value = new Array<number>(this.totalQuanta + 1).fill(0);
+  }
+
   public reset(): void {
     this.timer.reset();
-    // TODO: call .reset() on every Property declared in this model
+    this.showProbabilitiesProperty.reset();
+    this.oscillatorsAProperty.reset();
+    this.oscillatorsBProperty.reset();
+    this.totalQuantaProperty.reset();
+    this.random.setSeed(ENERGY_SHARING_SEED);
+    this.rebuild();
   }
 
-  /**
-   * Steps the model forward by dt seconds.
-   * Called every animation frame by the Sim framework.
-   *
-   * @param dt - elapsed time in seconds since the last frame
-   */
   public step(dt: number): void {
-    this.timer.step(dt);
-    // TODO: advance simulation state here
+    if (!this.timer.isPlayingProperty.value) {
+      return;
+    }
+    this.stepOnce(this.timer.scaledDt(dt));
   }
 
-  /** Release owned Properties / composed models. */
+  /** Run the exchange for dt seconds of simulation time, playing or not. */
+  public stepOnce(dt: number): void {
+    if (!Number.isFinite(dt) || dt <= 0) {
+      return;
+    }
+    this.timer.advance(dt);
+    this.stepAccumulator += dt * EXCHANGE_RATE;
+    const attempts = Math.floor(this.stepAccumulator);
+    if (attempts > 0) {
+      this.stepAccumulator -= attempts;
+      this.exchangeMany(attempts);
+    }
+  }
+
   public dispose(): void {
     this.timer.dispose();
+    this.oscillatorsAProperty.dispose();
+    this.oscillatorsBProperty.dispose();
+    this.totalQuantaProperty.dispose();
+    this.quantaAProperty.dispose();
+    this.showProbabilitiesProperty.dispose();
+    this.visitTallyProperty.dispose();
+    this.stepCountProperty.dispose();
+    this.quantaChangedEmitter.dispose();
+  }
+
+  /** Fresh solids with every quantum in A, so the exchange starts far from the most probable split. */
+  private rebuild(): void {
+    const quanta = this.totalQuanta;
+    this.exchanging = true;
+    // Keep the value inside the range at every moment while both change.
+    if (quanta >= this.quantaAProperty.value) {
+      this.quantaAProperty.rangeProperty.value = new Range(0, quanta);
+      this.quantaAProperty.value = quanta;
+    } else {
+      this.quantaAProperty.value = quanta;
+      this.quantaAProperty.rangeProperty.value = new Range(0, quanta);
+    }
+    this.exchanging = false;
+    this.distribute(quanta);
+    this.clearTallies();
+  }
+
+  /** Spread quantaA quanta at random over A and the rest over B. */
+  private distribute(quantaA: number): void {
+    this.quantaInA = randomDistribution(quantaA, this.oscillatorsAProperty.value, this.random);
+    this.quantaInB = randomDistribution(this.totalQuanta - quantaA, this.oscillatorsBProperty.value, this.random);
+    this.quantaChangedEmitter.emit();
   }
 }

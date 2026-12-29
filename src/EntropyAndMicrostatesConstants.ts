@@ -87,10 +87,10 @@ export const DISK_COUNT_DEFAULT = 10;
 /** Disk radius (box heights). */
 export const DISK_RADIUS = 0.05;
 /** Standard deviation of each velocity component (box heights per second). */
-export const DISK_VELOCITY_SPREAD = 0.3;
+export const DISK_VELOCITY_SPREAD = 0.4;
 /** Exponent n of the velocity-direction nudge, 10^n radians. */
 export const NUDGE_EXPONENT_RANGE = new Range(-14, -2);
-export const NUDGE_EXPONENT_DEFAULT = -8;
+export const NUDGE_EXPONENT_DEFAULT = -6;
 /** A return error below this many disk diameters counts as a clean return. */
 export const CLEAN_RETURN_TOLERANCE = 1e-3;
 /** Most trials kept in the Time Reversal table. */
