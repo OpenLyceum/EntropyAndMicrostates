@@ -6,6 +6,10 @@ Count microstates of coins, gases, and Einstein solids to see why the most proba
 
 ## Features
 
+- **Coins** — list every outcome for a handful of fair coins, group them by number of heads, and compare observed toss frequencies with the probability Ω(k)/2ᴺ
+- **Free Expansion** — predict which of two gases will fluctuate more as a fraction of its size, remove the partitions, and measure how the spread follows 1/(2√N)
+- **Energy Sharing** — move energy quanta between two Einstein solids to find the split with the most microstates, then watch random exchanges approach equilibrium
+- **Time Reversal** — reverse every velocity in a hard-disk gas and compare an exact reversal with one in which a single disk is nudged by as little as 10⁻¹⁴ radians
 - English, Spanish, and French localization via `StringManager`
 - Default and projector color profiles
 - Progressive Web App (installable, offline-capable)

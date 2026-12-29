@@ -9,7 +9,11 @@
     "interactive",
     "physics",
     "education",
-    "pwa"
+    "pwa",
+    "entropy",
+    "microstates",
+    "statistical-mechanics",
+    "thermodynamics"
   ],
   "homepage": "https://openlyceum.github.io/EntropyAndMicrostates",
   "repository": {
