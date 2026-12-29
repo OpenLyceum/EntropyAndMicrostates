@@ -141,6 +141,11 @@ export class TimeReversalModel implements TModel {
     return this.reversalTime;
   }
 
+  /** Exponent of the nudge this run uses: the slider before the reversal, the locked value after. */
+  public get runNudgeExponent(): number {
+    return this.phaseProperty.value === "forward" ? this.nudgeExponentProperty.value : this.nudgeAtReversal;
+  }
+
   /** Simulation time left before the copies reach 2T (s); 0 unless running back. */
   public get remainingReturnTime(): number {
     return this.phaseProperty.value === "returning" ? 2 * this.reversalTime - this.timeProperty.value : 0;
@@ -231,7 +236,6 @@ export class TimeReversalModel implements TModel {
 
   private finishReturn(): void {
     this.timeProperty.value = 2 * this.reversalTime;
-    this.phaseProperty.value = "returned";
     this.timer.isPlayingProperty.value = false;
     this.trialNumber++;
     this.trials.push({
@@ -245,5 +249,7 @@ export class TimeReversalModel implements TModel {
     while (this.trials.length > TIME_REVERSAL_TRIALS_CAPACITY) {
       this.trials.shift();
     }
+    // Last, so that listeners to the phase find this run's trial already recorded.
+    this.phaseProperty.value = "returned";
   }
 }

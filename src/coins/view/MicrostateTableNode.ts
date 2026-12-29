@@ -29,6 +29,7 @@ export class MicrostateTableNode extends Node {
   private readonly model: CoinsModel;
   private readonly tableWidth: number;
   private readonly content = new Node();
+  private readonly hint: Text;
   private cells: Cell[] = [];
   private builtFor = -1;
   private readonly disposeTable: () => void;
@@ -44,12 +45,12 @@ export class MicrostateTableNode extends Node {
       fill: EntropyAndMicrostatesColors.accentColorProperty,
       maxWidth: width,
     });
-    const hint = new Text(strings.tallyHintStringProperty, {
+    this.hint = new Text(strings.tallyHintStringProperty, {
       font: FONTS.SMALL,
       fill: EntropyAndMicrostatesColors.textColorProperty,
       maxWidth: width,
     });
-    this.children = [new VBox({ align: "left", spacing: 4, children: [heading, hint, this.content] })];
+    this.children = [new VBox({ align: "left", spacing: 4, children: [heading, this.hint, this.content] })];
 
     const multilink = Multilink.multilink(
       [
@@ -84,6 +85,8 @@ export class MicrostateTableNode extends Node {
     const strings = StringManager.getInstance().getCoinsStrings();
     const columnWidth = this.tableWidth / (coins + 1);
     const listed = coins <= ENUMERATION_MAX_COINS;
+    // The hint explains the per-microstate tallies, which only the full listing has.
+    this.hint.visible = listed;
     let tallest = 0;
     const columns: Node[] = [];
     for (let heads = 0; heads <= coins; heads++) {

@@ -54,9 +54,11 @@ export class TimeReversalScreenView extends ScreenView {
     );
 
     const nudgedTitleProperty = new PatternStringProperty(strings.nudgedTitlePatternStringProperty, {
-      exponent: new DerivedProperty([model.nudgeExponentProperty], (exponent) =>
-        exponent < 0 ? `\u2212${-exponent}` : `${exponent}`,
-      ),
+      // After the reversal the title keeps the nudge that was actually applied.
+      exponent: new DerivedProperty([model.nudgeExponentProperty, model.phaseProperty], () => {
+        const exponent = model.runNudgeExponent;
+        return exponent < 0 ? `\u2212${-exponent}` : `${exponent}`;
+      }),
     });
     const boxes = new VBox({
       spacing: 16,

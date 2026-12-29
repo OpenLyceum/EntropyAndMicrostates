@@ -133,6 +133,21 @@ describe("TimeReversalModel", () => {
 });
 
 describe("TimeReversalModel landing", () => {
+  it("has the new trial recorded when the phase becomes returned", () => {
+    const model = new TimeReversalModel();
+    const seen: (number | undefined)[] = [];
+    model.phaseProperty.lazyLink((phase) => {
+      if (phase === "returned") {
+        seen.push(model.lastTrial?.trial);
+      }
+    });
+    reverseAt(model, 0.5);
+    model.restart();
+    reverseAt(model, 0.5);
+    expect(seen).toEqual([1, 2]);
+    model.dispose();
+  });
+
   it("finishes the return for any frame lengths, even when the reversal time is a rounded sum", () => {
     for (const frame of [1 / 30, 1 / 60, 0.07, 0.25]) {
       const model = new TimeReversalModel();
@@ -153,13 +168,18 @@ describe("TimeReversalModel nudge", () => {
   it("records the nudge given at the reversal, not a later slider value", () => {
     const model = new TimeReversalModel();
     model.nudgeExponentProperty.value = -9;
+    expect(model.runNudgeExponent).toBe(-9);
     model.stepOnce(0.5);
     model.reverse();
     model.nudgeExponentProperty.value = -3;
+    expect(model.runNudgeExponent).toBe(-9);
     for (let i = 0; i < 100 && model.phaseProperty.value !== "returned"; i++) {
       model.stepOnce(1 / 60);
     }
     expect(model.lastTrial?.nudgeExponent).toBe(-9);
+    expect(model.runNudgeExponent).toBe(-9);
+    model.restart();
+    expect(model.runNudgeExponent).toBe(-3);
     model.dispose();
   });
 });

@@ -38,7 +38,7 @@ export const FONTS = {
 
 export const COIN_COUNT_RANGE = new Range(1, 10);
 export const COIN_COUNT_DEFAULT = 4;
-/** Above this many coins the microstate table lists only the multiplicity of each column. */
+/** Above this many coins the microstate table lists only the multiplicity of each head count. */
 export const ENUMERATION_MAX_COINS = 6;
 /** Tosses per second of simulation time while playing. */
 export const AUTO_TOSS_RATE = 5;

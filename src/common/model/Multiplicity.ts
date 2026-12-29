@@ -1,15 +1,13 @@
 /**
  * Multiplicity.ts
  *
- * Counting microstates. Exact integer counts are used while they fit in a double
- * without rounding; logarithms carry the larger values (ln Ω is S/k).
+ * Counting microstates. Counts are built in exact integers and then converted to a
+ * double; probabilities and entropy (S/k = ln Ω) use logarithms.
  */
-
-import { roundSymmetric } from "scenerystack/dot";
 
 const lnFactorialCache: number[] = [0];
 
-/** ln(n!) for a non-negative integer n, summed exactly and cached. */
+/** ln(n!) for a non-negative integer n, summed term by term and cached. */
 function lnFactorial(n: number): number {
   if (!Number.isInteger(n) || n < 0) {
     throw new Error(`lnFactorial: n must be a non-negative integer, got ${n}`);
@@ -28,18 +26,25 @@ function lnBinomial(n: number, k: number): number {
   return lnFactorial(n) - lnFactorial(k) - lnFactorial(n - k);
 }
 
-/** C(n, k), exact for every result below 2^53; 0 when k is outside 0…n. */
+/**
+ * C(n, k), counted exactly in integers and rounded once to the nearest double
+ * (so exact whenever the result is below 2^53); 0 when k is outside 0…n.
+ */
 export function binomial(n: number, k: number): number {
+  if (!(Number.isInteger(n) && Number.isInteger(k))) {
+    throw new Error(`binomial: n and k must be integers, got ${n}, ${k}`);
+  }
   if (k < 0 || k > n) {
     return 0;
   }
-  const small = Math.min(k, n - k);
-  let result = 1;
-  for (let i = 1; i <= small; i++) {
-    // Multiply first, then divide: each partial product is itself a binomial coefficient.
-    result = (result * (n - small + i)) / i;
+  const small = BigInt(Math.min(k, n - k));
+  const top = BigInt(n);
+  let result = 1n;
+  for (let i = 1n; i <= small; i++) {
+    // Multiply first, then divide: each partial result is itself a binomial coefficient.
+    result = (result * (top - small + i)) / i;
   }
-  return roundSymmetric(result);
+  return Number(result);
 }
 
 /** Microstates of an Einstein solid: N oscillators sharing q quanta, C(q + N − 1, q). */
@@ -67,7 +72,7 @@ export function splitProbabilities(oscillatorsA: number, oscillatorsB: number, q
   return weights.map((value) => value / total);
 }
 
-/** Every q_A whose product of multiplicities is the largest (two when the peak is a tie). */
+/** Every q_A whose product of multiplicities is the largest (several when the peak is a tie). */
 export function mostProbableSplits(oscillatorsA: number, oscillatorsB: number, quanta: number): number[] {
   const probabilities = splitProbabilities(oscillatorsA, oscillatorsB, quanta);
   const max = Math.max(...probabilities);

@@ -8,12 +8,13 @@ import {
 } from "../../../src/common/model/Multiplicity.js";
 
 describe("Multiplicity", () => {
-  it("counts factorials and binomials exactly", () => {
+  it("counts binomials exactly and computes their logarithms", () => {
     expect(binomial(4, 2)).toBe(6);
     expect(binomial(10, 5)).toBe(252);
     expect(binomial(52, 5)).toBe(2598960);
     expect(binomial(5, -1)).toBe(0);
     expect(binomial(5, 6)).toBe(0);
+    expect(() => binomial(5, 2.5)).toThrow();
     // ln C(60, 30) as the multiplicity of 31 oscillators sharing 30 quanta.
     expect(lnEinsteinMultiplicity(31, 30)).toBeCloseTo(Math.log(binomial(60, 30)), 9);
     expect(lnEinsteinMultiplicity(1, 0)).toBe(0);
@@ -27,6 +28,29 @@ describe("Multiplicity", () => {
       }
       expect(total).toBe(2 ** n);
     }
+  });
+
+  it("stays exact near 2^53 and rounds once beyond it", () => {
+    // Floating-point partial products are off by one here.
+    expect(binomial(56, 23)).toBe(3167295784216200);
+    expect(binomial(56, 27)).toBe(7384942649010080);
+    expect(einsteinMultiplicity(20, 40)).toBe(1397281501935165);
+
+    // Build Pascal's triangle in exact integers, independently of the multiplicative formula.
+    let row = [1n];
+    const mismatches: string[] = [];
+    for (let n = 1; n <= 79; n++) {
+      const previous = row;
+      row = Array.from({ length: n + 1 }, (_, k) => (previous[k - 1] ?? 0n) + (previous[k] ?? 0n));
+      row.forEach((exact, k) => {
+        if (binomial(n, k) !== Number(exact)) {
+          mismatches.push(`C(${n}, ${k})`);
+        }
+      });
+    }
+    expect(mismatches).toEqual([]);
+    // Both solids together: 40 oscillators and 40 quanta, C(79, 40) ≈ 5.4 × 10^22.
+    expect(einsteinMultiplicity(40, 40)).toBe(Number(53753604366668088230810n));
   });
 
   it("counts Einstein-solid microstates", () => {
