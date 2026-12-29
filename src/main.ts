@@ -21,24 +21,41 @@ import "./brand.js";
 
 import { onReadyToLaunch, PreferencesModel, Sim } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
+import { CoinsScreen } from "./coins/CoinsScreen.js";
+import EntropyAndMicrostatesColors from "./EntropyAndMicrostatesColors.js";
+import { EnergySharingScreen } from "./energy-sharing/EnergySharingScreen.js";
+import { FreeExpansionScreen } from "./free-expansion/FreeExpansionScreen.js";
 import { StringManager } from "./i18n/StringManager.js";
-import { SimPreferencesModel } from "./preferences/SimPreferencesModel.js";
-import { SimPreferencesNode } from "./preferences/SimPreferencesNode.js";
-import SimColors from "./SimColors.js";
-import { SimScreen } from "./sim-screen/SimScreen.js";
+import { EntropyAndMicrostatesPreferencesModel } from "./preferences/EntropyAndMicrostatesPreferencesModel.js";
+import { EntropyAndMicrostatesPreferencesNode } from "./preferences/EntropyAndMicrostatesPreferencesNode.js";
+import { TimeReversalScreen } from "./time-reversal/TimeReversalScreen.js";
 
 onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
 
-  // Simulation-specific preferences; initial values come from simQueryParameters.
-  const simPreferences = new SimPreferencesModel(Tandem.ROOT.createTandem("preferences"));
+  // Simulation-specific preferences; initial values come from entropyAndMicrostatesQueryParameters.
+  const simPreferences = new EntropyAndMicrostatesPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new SimScreen({
-      // The screen name Property updates automatically when the locale changes
-      name: stringManager.getScreenNames().simStringProperty,
-      tandem: Tandem.ROOT.createTandem("simScreen"),
-      backgroundColorProperty: SimColors.backgroundColorProperty,
+    new CoinsScreen({
+      name: stringManager.getScreenNames().coinsStringProperty,
+      tandem: Tandem.ROOT.createTandem("coinsScreen"),
+      backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
+    }),
+    new FreeExpansionScreen({
+      name: stringManager.getScreenNames().freeExpansionStringProperty,
+      tandem: Tandem.ROOT.createTandem("freeExpansionScreen"),
+      backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
+    }),
+    new EnergySharingScreen({
+      name: stringManager.getScreenNames().energySharingStringProperty,
+      tandem: Tandem.ROOT.createTandem("energySharingScreen"),
+      backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
+    }),
+    new TimeReversalScreen({
+      name: stringManager.getScreenNames().timeReversalStringProperty,
+      tandem: Tandem.ROOT.createTandem("timeReversalScreen"),
+      backgroundColorProperty: EntropyAndMicrostatesColors.backgroundColorProperty,
     }),
   ];
 
@@ -54,7 +71,7 @@ onReadyToLaunch(() => {
       simulationOptions: {
         customPreferences: [
           {
-            createContent: (tandem: Tandem) => new SimPreferencesNode(simPreferences, tandem),
+            createContent: (tandem: Tandem) => new EntropyAndMicrostatesPreferencesNode(simPreferences, tandem),
           },
         ],
       },

@@ -1,10 +1,13 @@
 {
-  "title": "Modèle de Simulation",
+  "title": "Entropy and Microstates",
   "screens": {
-    "sim": "Simulation"
+    "coins": "Coins",
+    "freeExpansion": "Free Expansion",
+    "energySharing": "Energy Sharing",
+    "timeReversal": "Time Reversal"
   },
   "a11y": {
-    "sim": {
+    "coins": {
       "screenSummary": {
         "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
         "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
@@ -12,7 +15,48 @@
       },
       "currentDetails": "La simulation est dans son état initial.",
       "controls": {
-        "exampleControl": "Contrôle d'exemple",
+        "resetAllHelp": "Ramène la simulation à son état initial."
+      },
+      "responses": {
+        "resetAll": "La simulation a été réinitialisée à son état initial."
+      }
+    },
+    "freeExpansion": {
+      "screenSummary": {
+        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
+        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
+        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+      },
+      "currentDetails": "La simulation est dans son état initial.",
+      "controls": {
+        "resetAllHelp": "Ramène la simulation à son état initial."
+      },
+      "responses": {
+        "resetAll": "La simulation a été réinitialisée à son état initial."
+      }
+    },
+    "energySharing": {
+      "screenSummary": {
+        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
+        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
+        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+      },
+      "currentDetails": "La simulation est dans son état initial.",
+      "controls": {
+        "resetAllHelp": "Ramène la simulation à son état initial."
+      },
+      "responses": {
+        "resetAll": "La simulation a été réinitialisée à son état initial."
+      }
+    },
+    "timeReversal": {
+      "screenSummary": {
+        "playArea": "La zone de jeu affiche le contenu principal de la simulation.",
+        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène la simulation à son état initial.",
+        "interactionHint": "Explorez la simulation en interagissant avec ses commandes."
+      },
+      "currentDetails": "La simulation est dans son état initial.",
+      "controls": {
         "resetAllHelp": "Ramène la simulation à son état initial."
       },
       "responses": {
@@ -21,7 +65,6 @@
     }
   },
   "preferences": {
-    "title": "Simulation",
-    "exampleToggle": "Exemple de bascule"
+    "title": "Simulation"
   }
 }

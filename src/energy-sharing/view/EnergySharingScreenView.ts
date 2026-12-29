@@ -1,5 +1,5 @@
 /**
- * SimScreenView.ts
+ * EnergySharingScreenView.ts
  *
  * The top-level view for the simulation screen.
  *
@@ -9,7 +9,7 @@
  *   - Override step(dt) for frame-by-frame animation
  *
  * ── Adding content ────────────────────────────────────────────────────────────
- * 1. Create Node subclasses in separate files (e.g. SimControlPanel.ts)
+ * 1. Create Node subclasses in separate files (e.g. EntropyAndMicrostatesControlPanel.ts)
  * 2. Instantiate them here and call this.addChild(...)
  * 3. Link them to model properties:
  *      model.isRunningProperty.link( isRunning => { ... } );
@@ -21,28 +21,27 @@
  */
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { Node, Rectangle, /* template-demo */ Text } from "scenerystack/scenery";
+import { Node, Rectangle } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { name as packageName } from "../../../package.json"; // template-demo
-import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/SimButtonOptions.js";
+import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/EntropyAndMicrostatesButtonOptions.js";
+import EntropyAndMicrostatesColors from "../../EntropyAndMicrostatesColors.js";
+import { SCREEN_VIEW_MARGIN } from "../../EntropyAndMicrostatesConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
-import SimColors from "../../SimColors.js";
-import { SCREEN_VIEW_MARGIN } from "../../SimConstants.js";
-import type { SimModel } from "../model/SimModel.js";
-import { SimScreenSummaryContent } from "./SimScreenSummaryContent.js";
+import type { EnergySharingModel } from "../model/EnergySharingModel.js";
+import { EnergySharingScreenSummaryContent } from "./EnergySharingScreenSummaryContent.js";
 
-export type SimScreenViewOptions = ScreenViewOptions;
+export type EnergySharingScreenViewOptions = ScreenViewOptions;
 
-export class SimScreenView extends ScreenView {
-  public constructor(model: SimModel, providedOptions?: SimScreenViewOptions) {
+export class EnergySharingScreenView extends ScreenView {
+  public constructor(model: EnergySharingModel, providedOptions?: EnergySharingScreenViewOptions) {
     // ── Accessibility: screen summary ───────────────────────────────────────────
     // The screen summary is the first thing a screen-reader user encounters. It
     // is registered here, in the ScreenView's super() options, so every sim wires
-    // it the same way. See SimScreenSummaryContent for the four content regions.
-    const options = optionize<SimScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
+    // it the same way. See EnergySharingScreenSummaryContent for the four content regions.
+    const options = optionize<EnergySharingScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new SimScreenSummaryContent(model),
+        screenSummaryContent: new EnergySharingScreenSummaryContent(model),
       },
       providedOptions,
     );
@@ -52,26 +51,9 @@ export class SimScreenView extends ScreenView {
     // A full-screen rectangle that follows the active color profile.
     // Replace or remove once you add real content.
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
-      fill: SimColors.backgroundColorProperty,
+      fill: EntropyAndMicrostatesColors.backgroundColorProperty,
     });
     this.addChild(backgroundRect);
-
-    // seed:placeholder:start
-    // ── Placeholder label (live template reference app only) ──────────────────
-    // Build the sentinel with join() so rename-sim's global "scenerystack-template"
-    // string substitution cannot rewrite this comparison into the new package id.
-    // scaffold-screens also strips the block when emitting fork screens.
-    const templatePackageName = ["scenerystack", "template"].join("-");
-    if (packageName === templatePackageName) {
-      const placeholderText = new Text(StringManager.getInstance().getScreenNames().simStringProperty, {
-        font: "bold 36px sans-serif",
-        fill: SimColors.textColorProperty,
-        center: this.layoutBounds.center,
-      });
-      this.addChild(placeholderText);
-    }
-
-    // seed:placeholder:end
 
     // ── Accessibility: per-control names, help text, and context responses ──────
     // EVERY interactive node must carry an `accessibleName` (and an
@@ -82,23 +64,23 @@ export class SimScreenView extends ScreenView {
     // Announce the outcome of main interactions via `accessibleContextResponse*`
     // options, `addAccessibleContextResponse(...)`, or slider
     // `pdomCreateContextResponseAlert` (reuse an `Utterance` for repeated alerts).
-    const a11y = StringManager.getInstance().getSimA11yStrings();
+    const a11y = StringManager.getInstance().getEnergySharingA11yStrings();
 
-    // seed:accessible-control:start
-    // Example (uncomment and adapt when you add a real control):
+    // Example (uncomment and adapt when you add a real control; add the
+    // `a11y.<screen>.controls.startButton*` and `responses.*` strings to every
+    // strings_*.json first):
     //
-    //   const exampleButton = new RectangularPushButton({
+    //   const startButton = new RectangularPushButton({
     //     ...FLAT_RECTANGULAR_BUTTON_OPTIONS, // flat appearance, not SceneryStack's default 3-D look
     //     content: someIcon,
     //     listener: () => {
-    //       model.doSomething();
-    //       exampleButton.addAccessibleContextResponse(a11y.responses.resetAllStringProperty);
+    //       model.start();
+    //       startButton.addAccessibleContextResponse(a11y.responses.startedStringProperty);
     //     },
-    //     accessibleName: a11y.controls.exampleControlStringProperty,
-    //     accessibleHelpText: a11y.controls.resetAllHelpStringProperty,
+    //     accessibleName: a11y.controls.startButtonStringProperty,
+    //     accessibleHelpText: a11y.controls.startButtonHelpStringProperty,
     //   });
-    //   this.addChild(exampleButton);
-    // seed:accessible-control:end
+    //   this.addChild(startButton);
 
     // ── Reset All button ──────────────────────────────────────────────────────
     // Always position at bottom-right (PhET convention).
@@ -154,7 +136,7 @@ export class SimScreenView extends ScreenView {
   // DerivedProperty / Multilink / Property.link against model state, keep the
   // references and tear them down — forks copy what they see. Pattern:
   //
-  // private readonly disposeSimScreenView: () => void;
+  // private readonly disposeEnergySharingScreenView: () => void;
   //
   // // in the constructor, after creating the listeners:
   // const statusMultilink = Multilink.multilink(
@@ -164,18 +146,18 @@ export class SimScreenView extends ScreenView {
   // const detailsProperty = new DerivedProperty(
   //   [model.stateProperty],
   //   (state) => `State: ${state}`,
-  // ); // → pass as currentDetailsContent in SimScreenSummaryContent
+  // ); // → pass as currentDetailsContent in EnergySharingScreenSummaryContent
   // const onExternal = (v: number) => { /* … */ };
   // model.externalProperty.link(onExternal); // Property you do NOT own
   //
-  // this.disposeSimScreenView = () => {
+  // this.disposeEnergySharingScreenView = () => {
   //   statusMultilink.dispose();                 // Multilink you created
   //   detailsProperty.dispose();                 // DerivedProperty you created
   //   model.externalProperty.unlink(onExternal); // undo external link
   // };
   //
   // public override dispose(): void {
-  //   this.disposeSimScreenView();
+  //   this.disposeEnergySharingScreenView();
   //   super.dispose();
   // }
 }
