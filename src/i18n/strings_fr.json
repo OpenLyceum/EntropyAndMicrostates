@@ -16,13 +16,14 @@
     "predictionWrong": "Your prediction was wrong.",
     "noPrediction": "You made no prediction.",
     "timeAxis": "Time (s)",
-    "restart": "Restart"
+    "restart": "Restart",
+    "scientificPattern": "{{mantissa}} × 10<sup>{{exponent}}</sup>",
+    "clearTallies": "Clear Tallies"
   },
   "coins": {
     "coinCount": "Coins",
     "toss": "Toss",
     "tossMany": "Toss 100",
-    "clearTallies": "Clear Tallies",
     "showPrediction": "Show Ω(k) / 2ᴺ",
     "headsLetter": "H",
     "tailsLetter": "T",
@@ -59,8 +60,33 @@
     "percentPattern": "{{value}}%",
     "moreA": "Box A fluctuates more, relative to its size.",
     "moreB": "Box B fluctuates more, relative to its size.",
-    "moreSame": "Both boxes fluctuate about the same.",
+    "moreSame": "Both boxes are expected to fluctuate about the same, relative to their size.",
+    "inconclusive": "Keep the gas running: the measurement does not yet show a clear difference.",
     "timePattern": "Time since removal: {{time}} s"
+  },
+  "energySharing": {
+    "solidTitlePattern": "Solid {{solid}}: {{oscillators}} oscillators, {{quanta}} quanta",
+    "oscillatorsA": "Oscillators in A",
+    "oscillatorsB": "Oscillators in B",
+    "totalQuanta": "Total quanta, q",
+    "quantaA": "Quanta in A",
+    "checkSplit": "Check This Split",
+    "showProbabilities": "Show counted probabilities",
+    "splitAxis": "Quanta in solid A, qA",
+    "fractionAxis": "Fraction of exchange steps",
+    "splitPattern": "q<sub>A</sub> = {{quantaA}},  q<sub>B</sub> = {{quantaB}}",
+    "omegaAPattern": "Ω<sub>A</sub> = {{value}}",
+    "omegaBPattern": "Ω<sub>B</sub> = {{value}}",
+    "productPattern": "Ω<sub>A</sub>Ω<sub>B</sub> = {{value}}",
+    "totalPattern": "Ω<sub>total</sub> = {{value}} over all splits",
+    "probabilityPattern": "Probability of this split: {{value}}",
+    "entropyPattern": "S/k = ln(Ω<sub>A</sub>Ω<sub>B</sub>) = {{value}}",
+    "stepsPattern": "Exchange steps: {{count}}",
+    "checksHeading": "Checked splits",
+    "checkHint": "Find the split with the most microstates, then check it.",
+    "checkRowPattern": "q<sub>A</sub> = {{quantaA}}: Ω<sub>A</sub>Ω<sub>B</sub> = {{product}}",
+    "mostProbable": "most probable",
+    "notMostProbable": "not the most probable"
   },
   "a11y": {
     "coins": {
@@ -116,16 +142,26 @@
     },
     "energySharing": {
       "screenSummary": {
-        "playArea": "The play area shows the main simulation content.",
-        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
-        "interactionHint": "Explore the simulation by interacting with its controls."
+        "playArea": "Two Einstein solids, A and B, share energy quanta. Each oscillator is a column of quanta. Readouts give the multiplicity of each solid and of the current split, and a bar chart shows how often each split occurred.",
+        "controlArea": "Controls set the number of oscillators in each solid, the total quanta and the quanta in A. You can check a split as your guess for the most probable one, show the counted probabilities and clear the tallies. Time controls let the solids exchange energy at random.",
+        "interactionHint": "Move quanta between the solids to find the split with the most microstates, then check it."
       },
-      "currentDetails": "The simulation is in its initial state.",
+      "currentDetailsPattern": "Solid A has {{oscillatorsA}} oscillators holding {{quantaA}} quanta; solid B has {{oscillatorsB}} oscillators holding {{quantaB}} quanta. This split has {{product}} microstates. {{steps}} exchange steps so far.",
       "controls": {
-        "resetAllHelp": "Returns the simulation to its starting state."
+        "oscillatorsAHelp": "Sets the number of oscillators in solid A. Changing it puts every quantum back in A.",
+        "oscillatorsBHelp": "Sets the number of oscillators in solid B. Changing it puts every quantum back in A.",
+        "totalQuantaHelp": "Sets the number of quanta the solids share. Changing it puts every quantum in A.",
+        "quantaAHelp": "Sets how many quanta are in solid A; they are spread at random over its oscillators.",
+        "checkSplitHelp": "Records the current split as your guess for the most probable one.",
+        "showProbabilitiesHelp": "Marks the probability of every split, found by counting microstates. Available after you check a split.",
+        "clearTalliesHelp": "Clears the count of exchange steps at each split.",
+        "resetAllHelp": "Returns both solids and the settings to their starting state."
       },
       "responses": {
-        "resetAll": "Simulation reset to its initial state."
+        "checkedMostPattern": "Split with {{quantaA}} quanta in A has {{product}} microstates. It is the most probable split.",
+        "checkedNotPattern": "Split with {{quantaA}} quanta in A has {{product}} microstates. It is not the most probable split.",
+        "cleared": "Tallies cleared.",
+        "resetAll": "Both solids reset."
       }
     },
     "timeReversal": {

@@ -114,6 +114,11 @@ export class StringManager {
     return stringProperties.freeExpansion;
   }
 
+  /** Visible labels for the Energy Sharing screen. */
+  public getEnergySharingStrings() {
+    return stringProperties.energySharing;
+  }
+
   /** Accessibility strings for every screen, one group per screen key. */
   public getA11yStrings() {
     return stringProperties.a11y;

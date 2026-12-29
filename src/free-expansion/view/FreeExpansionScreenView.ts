@@ -84,7 +84,7 @@ export class FreeExpansionScreenView extends ScreenView {
     });
 
     // Announce the result once there are enough samples, judged on the locked prediction.
-    model.statisticsReadyProperty.lazyLink((ready) => {
+    model.verdictReadyProperty.lazyLink((ready) => {
       if (ready) {
         const { verdict, result } = fluctuationVerdict(model);
         table.addAccessibleContextResponse(

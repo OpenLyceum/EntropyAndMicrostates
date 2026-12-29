@@ -118,6 +118,8 @@ export class TimeReversalModel implements TModel {
   private readonly random = new Random({ seed: TIME_REVERSAL_SEED });
   private reversalTime = 0;
   private collisionsAtReversal = 0;
+  /** The nudge exponent as it stood at the reversal. */
+  private nudgeAtReversal = 0;
   private trialNumber = 0;
 
   public constructor() {
@@ -141,9 +143,10 @@ export class TimeReversalModel implements TModel {
     }
     this.reversalTime = this.timeProperty.value;
     this.collisionsAtReversal = this.exact.collisionCount;
+    this.nudgeAtReversal = this.nudgeExponentProperty.value;
     this.exact.reverse();
     this.nudged.reverse();
-    this.nudged.rotateVelocity(TAGGED_DISK, 10 ** this.nudgeExponentProperty.value);
+    this.nudged.rotateVelocity(TAGGED_DISK, 10 ** this.nudgeAtReversal);
     this.phaseProperty.value = "returning";
     this.timer.isPlayingProperty.value = true;
   }
@@ -223,7 +226,7 @@ export class TimeReversalModel implements TModel {
       trial: this.trialNumber,
       reversalTime: this.reversalTime,
       collisions: this.collisionsAtReversal,
-      nudgeExponent: this.nudgeExponentProperty.value,
+      nudgeExponent: this.nudgeAtReversal,
       exactError: this.exact.rmsDistanceFrom(this.initial),
       nudgedError: this.nudged.rmsDistanceFrom(this.initial),
     });

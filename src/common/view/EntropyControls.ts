@@ -32,6 +32,8 @@ export type NumberControlSpec = {
   /** Pattern with a {{value}} placeholder, e.g. "{{value}} m/s". */
   valuePattern?: TReadOnlyProperty<string>;
   helpText: TReadOnlyProperty<string>;
+  /** Values the slider may take now, when narrower than `range`. */
+  enabledRangeProperty?: TReadOnlyProperty<Range>;
 };
 
 export function createNumberControl(spec: NumberControlSpec): NumberControl {
@@ -56,11 +58,13 @@ export function createNumberControl(spec: NumberControlSpec): NumberControl {
         trackSize: new Dimension2(PANEL_CONTENT_WIDTH - 60, 3),
         thumbSize: new Dimension2(13, 22),
         keyboardStep: spec.delta,
-        shiftKeyboardStep: spec.delta / 5,
+        // Whole-number controls cannot take a finer step.
+        shiftKeyboardStep: spec.decimalPlaces === 0 ? spec.delta : spec.delta / 5,
       },
       arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
       accessibleName: spec.title,
       accessibleHelpText: spec.helpText,
+      ...(spec.enabledRangeProperty ? { enabledRangeProperty: spec.enabledRangeProperty } : {}),
     },
   );
 }

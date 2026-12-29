@@ -11,6 +11,7 @@ import { Multilink, PatternStringProperty, type TReadOnlyProperty } from "scener
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
+import { formatValue } from "../../common/view/formatNumber.js";
 import EntropyAndMicrostatesColors from "../../EntropyAndMicrostatesColors.js";
 import { EXPANSION_TRANSIENT, FONTS } from "../../EntropyAndMicrostatesConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -18,18 +19,9 @@ import { predictedFluctuation } from "../model/FluctuationStatistics.js";
 import type { FreeExpansionModel } from "../model/FreeExpansionModel.js";
 
 /** Percent with enough digits to show tiny probabilities such as 2^−40. */
-export function formatPercent(fraction: number): string {
+function formatPercent(fraction: number): string {
   const percent = fraction * 100;
-  if (percent === 0) {
-    return "0";
-  }
-  if (percent >= 1) {
-    return toFixed(percent, 1);
-  }
-  if (percent >= 0.001) {
-    return toFixed(percent, 3);
-  }
-  return percent.toExponential(1);
+  return percent >= 1 ? toFixed(percent, 1) : formatValue(percent, 3);
 }
 
 /** The verdict sentence and whether the locked prediction was right, once statistics are ready. */
@@ -61,7 +53,7 @@ export class FluctuationTableNode extends VBox {
     const strings = StringManager.getInstance().getFreeExpansionStrings();
     const common = StringManager.getInstance().getCommonStrings();
     const text = (fill = EntropyAndMicrostatesColors.textColorProperty) =>
-      new Text("", { font: FONTS.READOUT, fill, maxWidth: width * 0.3 });
+      new RichText("", { font: FONTS.READOUT, fill, maxWidth: width * 0.3 });
     const label = (string: TReadOnlyProperty<string>) =>
       new Text(string, {
         font: FONTS.READOUT,
@@ -150,12 +142,13 @@ export class FluctuationTableNode extends VBox {
         model.expandedProperty,
         model.showTheoryProperty,
         model.statisticsReadyProperty,
+        model.verdictReadyProperty,
         samplesProperty,
         waitingProperty,
         common.predictionRightStringProperty,
         strings.moreAStringProperty,
       ],
-      (samples, expanded, showTheory, ready, samplesString, waitingString) => {
+      (samples, expanded, showTheory, ready, verdictReady, samplesString, waitingString) => {
         status.string = samples > 0 ? samplesString : waitingString;
         const dash = "—";
         sigmaA.string = ready ? toFixed(model.statisticsA.standardDeviation, 3) : dash;
@@ -171,7 +164,10 @@ export class FluctuationTableNode extends VBox {
         for (const node of theoryNodes) {
           node.visible = expanded && showTheory;
         }
-        if (ready) {
+        if (ready && !verdictReady) {
+          verdictText.string = strings.inconclusiveStringProperty.value;
+          verdictText.fill = EntropyAndMicrostatesColors.textColorProperty;
+        } else if (verdictReady) {
           const { verdict, result, right } = fluctuationVerdict(model);
           verdictText.string = `${verdict} ${result}`;
           verdictText.fill =

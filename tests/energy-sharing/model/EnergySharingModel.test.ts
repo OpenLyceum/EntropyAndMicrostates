@@ -30,6 +30,21 @@ describe("randomDistribution", () => {
 });
 
 describe("EnergySharingModel", () => {
+  it("records checked splits and whether each is the most probable", () => {
+    const model = new EnergySharingModel();
+    model.oscillatorsAProperty.value = 3;
+    model.oscillatorsBProperty.value = 3;
+    model.totalQuantaProperty.value = 6;
+    model.quantaAProperty.value = 1;
+    expect(model.checkSplit()).toEqual({ quantaA: 1, product: 3 * 21, mostProbable: false });
+    model.quantaAProperty.value = 3;
+    expect(model.checkSplit().mostProbable).toBe(true);
+    expect(model.checks.length).toBe(2);
+    model.totalQuantaProperty.value = 7;
+    expect(model.checks.length).toBe(0);
+    model.dispose();
+  });
+
   it("starts with every quantum in A and reports the multiplicities", () => {
     const model = new EnergySharingModel();
     expect(model.quantaA).toBe(12);
@@ -88,7 +103,7 @@ describe("EnergySharingModel", () => {
     model.exchangeMany(500);
     model.totalQuantaProperty.value = 5;
     expect(model.quantaA).toBe(5);
-    expect(model.quantaAProperty.range.max).toBe(5);
+    expect(model.quantaARangeProperty.value.max).toBe(5);
     expect(model.stepCountProperty.value).toBe(0);
     model.totalQuantaProperty.value = 30;
     expect(model.quantaA).toBe(30);

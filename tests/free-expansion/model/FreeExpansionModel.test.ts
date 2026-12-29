@@ -104,3 +104,18 @@ describe("FreeExpansionModel", () => {
     model.dispose();
   });
 });
+
+describe("FreeExpansionModel verdict", () => {
+  it("waits for enough samples in the expected order, then keeps the verdict until a restart", () => {
+    const model = new FreeExpansionModel();
+    model.removePartitions();
+    run(model, 9);
+    expect(model.verdictReadyProperty.value).toBe(false);
+    run(model, 200, 0.1);
+    expect(model.verdictReadyProperty.value).toBe(true);
+    expect(model.measuredOrderAgrees()).toBe(true);
+    model.restart();
+    expect(model.verdictReadyProperty.value).toBe(false);
+    model.dispose();
+  });
+});

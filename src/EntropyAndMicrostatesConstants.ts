@@ -79,6 +79,8 @@ export const QUANTA_DEFAULT = 12;
 /** Exchange attempts per second of simulation time while playing. */
 export const EXCHANGE_RATE = 20;
 export const ENERGY_SHARING_SEED = 1618;
+/** Most checked splits kept in the Energy Sharing list. */
+export const SPLIT_CHECKS_CAPACITY = 5;
 
 // ── Time Reversal ────────────────────────────────────────────────────────────
 

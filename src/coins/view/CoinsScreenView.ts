@@ -87,8 +87,8 @@ export class CoinsScreenView extends ScreenView {
       strings.fractionAxisStringProperty,
     );
     Multilink.multilink(
-      [model.headCountTallyProperty, model.microstateProperty, model.showPredictionProperty],
-      (_tally, _microstate, showPrediction) => {
+      [model.headCountTallyProperty, model.tossCountProperty, model.microstateProperty, model.showPredictionProperty],
+      (_tally, _tosses, _microstate, showPrediction) => {
         chart.update({
           observed: model.observedFractions(),
           expected: showPrediction ? model.expectedProbabilities() : null,

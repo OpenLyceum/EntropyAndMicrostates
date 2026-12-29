@@ -151,9 +151,10 @@ export class CoinsModel implements TModel {
       headTally[headCountOf(microstate)] = (headTally[headCountOf(microstate)] ?? 0) + 1;
       microTally[microstate] = (microTally[microstate] ?? 0) + 1;
     }
+    // The count first, so listeners to the tallies see the matching denominator.
+    this.tossCountProperty.value += count;
     this.headCountTallyProperty.value = headTally;
     this.microstateTallyProperty.value = microTally;
-    this.tossCountProperty.value += count;
     this.microstateProperty.value = microstate;
   }
 

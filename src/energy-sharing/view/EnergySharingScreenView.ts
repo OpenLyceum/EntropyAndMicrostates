@@ -1,163 +1,178 @@
 /**
  * EnergySharingScreenView.ts
  *
- * The top-level view for the simulation screen.
- *
- * All visual nodes are added here. Follow these conventions:
- *   - Use this.layoutBounds for positioning (never magic pixel values)
- *   - Keep a ResetAllButton that calls model.reset() and this.reset()
- *   - Override step(dt) for frame-by-frame animation
- *
- * ── Adding content ────────────────────────────────────────────────────────────
- * 1. Create Node subclasses in separate files (e.g. EntropyAndMicrostatesControlPanel.ts)
- * 2. Instantiate them here and call this.addChild(...)
- * 3. Link them to model properties:
- *      model.isRunningProperty.link( isRunning => { ... } );
- *
- * ── Layout bounds ─────────────────────────────────────────────────────────────
- * SceneryStack uses a virtual 1024×618 coordinate space by default.
- * this.layoutBounds gives you the full rectangle; use it for alignment:
- *   center, minX, maxX, minY, maxY, width, height
+ * Solids A and B with the split readouts on the left, the split bar chart and the
+ * checked splits in the middle, controls on the right, time controls and Reset
+ * All at the bottom.
  */
 
+import { DerivedProperty, Multilink, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { Node, Rectangle } from "scenerystack/scenery";
-import { ResetAllButton } from "scenerystack/scenery-phet";
+import { Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/EntropyAndMicrostatesButtonOptions.js";
+import {
+  FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
+  FLAT_RESET_ALL_BUTTON_OPTIONS,
+  TIME_CONTROL_SPEED_RADIO_OPTIONS,
+} from "../../common/EntropyAndMicrostatesButtonOptions.js";
+import { BarChartNode } from "../../common/view/BarChartNode.js";
+import { ChartLegendNode } from "../../common/view/ChartLegendNode.js";
+import { formatCount } from "../../common/view/formatNumber.js";
 import EntropyAndMicrostatesColors from "../../EntropyAndMicrostatesColors.js";
-import { SCREEN_VIEW_MARGIN } from "../../EntropyAndMicrostatesConstants.js";
+import { FONTS, SCREEN_VIEW_MARGIN } from "../../EntropyAndMicrostatesConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EnergySharingModel } from "../model/EnergySharingModel.js";
+import { EinsteinSolidNode } from "./EinsteinSolidNode.js";
+import { EnergySharingControlPanel } from "./EnergySharingControlPanel.js";
 import { EnergySharingScreenSummaryContent } from "./EnergySharingScreenSummaryContent.js";
+import { SplitChecksNode } from "./SplitChecksNode.js";
+
+const SOLID_WIDTH = 360;
+const SOLID_HEIGHT = 110;
+const CHART_WIDTH = 300;
+const CHART_HEIGHT = 230;
 
 export type EnergySharingScreenViewOptions = ScreenViewOptions;
 
 export class EnergySharingScreenView extends ScreenView {
   public constructor(model: EnergySharingModel, providedOptions?: EnergySharingScreenViewOptions) {
-    // ── Accessibility: screen summary ───────────────────────────────────────────
-    // The screen summary is the first thing a screen-reader user encounters. It
-    // is registered here, in the ScreenView's super() options, so every sim wires
-    // it the same way. See EnergySharingScreenSummaryContent for the four content regions.
     const options = optionize<EnergySharingScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      {
-        screenSummaryContent: new EnergySharingScreenSummaryContent(model),
-      },
+      { screenSummaryContent: new EnergySharingScreenSummaryContent(model) },
       providedOptions,
     );
     super(options);
 
-    // ── Background ────────────────────────────────────────────────────────────
-    // A full-screen rectangle that follows the active color profile.
-    // Replace or remove once you add real content.
-    const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
-      fill: EntropyAndMicrostatesColors.backgroundColorProperty,
-    });
-    this.addChild(backgroundRect);
-
-    // ── Accessibility: per-control names, help text, and context responses ──────
-    // EVERY interactive node must carry an `accessibleName` (and an
-    // `accessibleHelpText` where useful), sourced from the StringManager `a11y`
-    // string group — never a hard-coded English literal. Sun/scenery-phet controls
-    // (NumberControl, Checkbox, ComboBox, AquaRadioButtonGroup, …) accept these as
-    // options; a draggable plain Node needs `tagName: "div", focusable: true` too.
-    // Announce the outcome of main interactions via `accessibleContextResponse*`
-    // options, `addAccessibleContextResponse(...)`, or slider
-    // `pdomCreateContextResponseAlert` (reuse an `Utterance` for repeated alerts).
+    const strings = StringManager.getInstance().getEnergySharingStrings();
     const a11y = StringManager.getInstance().getEnergySharingA11yStrings();
 
-    // Example (uncomment and adapt when you add a real control; add the
-    // `a11y.<screen>.controls.startButton*` and `responses.*` strings to every
-    // strings_*.json first):
-    //
-    //   const startButton = new RectangularPushButton({
-    //     ...FLAT_RECTANGULAR_BUTTON_OPTIONS, // flat appearance, not SceneryStack's default 3-D look
-    //     content: someIcon,
-    //     listener: () => {
-    //       model.start();
-    //       startButton.addAccessibleContextResponse(a11y.responses.startedStringProperty);
-    //     },
-    //     accessibleName: a11y.controls.startButtonStringProperty,
-    //     accessibleHelpText: a11y.controls.startButtonHelpStringProperty,
-    //   });
-    //   this.addChild(startButton);
+    this.addChild(
+      new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
+        fill: EntropyAndMicrostatesColors.backgroundColorProperty,
+      }),
+    );
 
-    // ── Reset All button ──────────────────────────────────────────────────────
-    // Always position at bottom-right (PhET convention).
+    // ── Solids and readouts ───────────────────────────────────────────────────
+    const settings = [
+      model.oscillatorsAProperty,
+      model.oscillatorsBProperty,
+      model.quantaAProperty,
+      model.totalQuantaProperty,
+    ];
+    const readout = (pattern: TReadOnlyProperty<string>, values: Record<string, TReadOnlyProperty<string | number>>) =>
+      new RichText(new PatternStringProperty(pattern, values), {
+        font: FONTS.READOUT,
+        fill: EntropyAndMicrostatesColors.textColorProperty,
+        maxWidth: SOLID_WIDTH,
+      });
+    const derived = (compute: () => string) => DerivedProperty.deriveAny(settings, compute);
+    const splitText = readout(strings.splitPatternStringProperty, {
+      quantaA: model.quantaAProperty,
+      quantaB: derived(() => `${model.quantaB}`),
+    });
+    const omegaAText = readout(strings.omegaAPatternStringProperty, {
+      value: derived(() => formatCount(model.multiplicityA)),
+    });
+    const omegaBText = readout(strings.omegaBPatternStringProperty, {
+      value: derived(() => formatCount(model.multiplicityB)),
+    });
+    const productText = readout(strings.productPatternStringProperty, {
+      value: derived(() => formatCount(model.product)),
+    });
+    productText.fill = EntropyAndMicrostatesColors.highlightColorProperty;
+    const totalText = readout(strings.totalPatternStringProperty, {
+      value: derived(() => formatCount(model.totalMultiplicity)),
+    });
+    const probabilityText = readout(strings.probabilityPatternStringProperty, {
+      value: derived(() => toFixed(model.product / model.totalMultiplicity, 3)),
+    });
+    const entropyText = readout(strings.entropyPatternStringProperty, {
+      value: derived(() => toFixed(model.entropy, 2)),
+    });
+
+    const left = new VBox({
+      align: "left",
+      spacing: 6,
+      children: [
+        new EinsteinSolidNode(model, "A", SOLID_WIDTH, SOLID_HEIGHT),
+        new EinsteinSolidNode(model, "B", SOLID_WIDTH, SOLID_HEIGHT),
+        splitText,
+        new VBox({ align: "left", spacing: 3, children: [omegaAText, omegaBText, productText, totalText] }),
+        probabilityText,
+        entropyText,
+      ],
+      left: SCREEN_VIEW_MARGIN,
+      top: SCREEN_VIEW_MARGIN,
+    });
+
+    // ── Chart and checked splits ──────────────────────────────────────────────
+    const controlPanel = new EnergySharingControlPanel(model);
+    controlPanel.right = this.layoutBounds.maxX - SCREEN_VIEW_MARGIN;
+    controlPanel.top = SCREEN_VIEW_MARGIN;
+
+    const chart = new BarChartNode(
+      CHART_WIDTH,
+      CHART_HEIGHT,
+      strings.splitAxisStringProperty,
+      strings.fractionAxisStringProperty,
+    );
+    Multilink.multilink(
+      [model.visitTallyProperty, model.stepCountProperty, model.quantaAProperty, model.showProbabilitiesProperty],
+      (_tally, _steps, quantaA, show) => {
+        chart.update({
+          observed: model.visitFractions(),
+          expected: show ? model.probabilities() : null,
+          highlight: quantaA,
+          barCount: model.totalQuanta + 1,
+        });
+      },
+    );
+    const stepsText = new Text(
+      new PatternStringProperty(strings.stepsPatternStringProperty, { count: model.stepCountProperty }),
+      { font: FONTS.READOUT, fill: EntropyAndMicrostatesColors.textColorProperty, maxWidth: CHART_WIDTH },
+    );
+    const middle = new VBox({
+      align: "left",
+      spacing: 8,
+      children: [
+        chart,
+        new ChartLegendNode(model.showProbabilitiesProperty, CHART_WIDTH),
+        stepsText,
+        new SplitChecksNode(model, CHART_WIDTH),
+      ],
+      right: controlPanel.left - 16,
+      top: SCREEN_VIEW_MARGIN,
+    });
+
+    const timeControl = new TimeControlNode(model.timer.isPlayingProperty, {
+      ...TIME_CONTROL_SPEED_RADIO_OPTIONS,
+      timeSpeedProperty: model.timer.timeSpeedProperty,
+      timeSpeeds: [...model.timer.timeSpeeds],
+      playPauseStepButtonOptions: {
+        ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
+        stepForwardButtonOptions: {
+          ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepForwardButtonOptions,
+          listener: () => model.exchangeOnce(),
+        },
+      },
+      centerX: middle.centerX,
+      bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
+    });
+
     const resetAllButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       accessibleHelpText: a11y.controls.resetAllHelpStringProperty,
       accessibleContextResponse: a11y.responses.resetAllStringProperty,
       listener: () => {
+        this.interruptSubtreeInput();
         model.reset();
-        this.reset();
       },
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
-    this.addChild(resetAllButton);
 
-    // ── Accessibility: keyboard / reading traversal order ───────────────────────
-    // Make the parallel DOM (Tab order and screen-reader reading order)
-    // deterministic and independent of child z-order. ScreenView throws if you
-    // set pdomOrder on itself, so add a lightweight wrapper Node that "borrows"
-    // the interactive nodes in the order a user should reach them — Reset All
-    // last. Non-interactive decoration (background, placeholder) is omitted.
-    this.addChild(
-      new Node({
-        pdomOrder: [
-          // TODO: add the sim's interactive nodes here, in traversal order
-          resetAllButton,
-        ],
-      }),
-    );
+    this.children = [...this.children, left, middle, controlPanel, timeControl, resetAllButton];
+    this.addChild(new Node({ pdomOrder: [...controlPanel.focusOrder, timeControl, resetAllButton] }));
   }
-
-  /**
-   * Resets view-side state (animations, panel visibility, etc.).
-   * Called by the Reset All button listener.
-   */
-  public reset(): void {
-    // TODO: reset any view-side state here
-  }
-
-  /**
-   * Steps the view forward by dt seconds for animation.
-   * @param _dt - elapsed time in seconds
-   */
-  public override step(_dt: number): void {
-    // TODO: implement animation updates here
-  }
-
-  // ── Accessibility / listeners: dispose ─────────────────────────────────────
-  // ScreenView is `isDisposable: false` and lives for the whole sim, so this
-  // class rarely needs dispose(). Child Nodes (and a live currentDetails
-  // DerivedProperty you own on a short-lived object) do. When you add
-  // DerivedProperty / Multilink / Property.link against model state, keep the
-  // references and tear them down — forks copy what they see. Pattern:
-  //
-  // private readonly disposeEnergySharingScreenView: () => void;
-  //
-  // // in the constructor, after creating the listeners:
-  // const statusMultilink = Multilink.multilink(
-  //   [model.someProperty, model.otherProperty],
-  //   (a, b) => { /* update view from model */ },
-  // );
-  // const detailsProperty = new DerivedProperty(
-  //   [model.stateProperty],
-  //   (state) => `State: ${state}`,
-  // ); // → pass as currentDetailsContent in EnergySharingScreenSummaryContent
-  // const onExternal = (v: number) => { /* … */ };
-  // model.externalProperty.link(onExternal); // Property you do NOT own
-  //
-  // this.disposeEnergySharingScreenView = () => {
-  //   statusMultilink.dispose();                 // Multilink you created
-  //   detailsProperty.dispose();                 // DerivedProperty you created
-  //   model.externalProperty.unlink(onExternal); // undo external link
-  // };
-  //
-  // public override dispose(): void {
-  //   this.disposeEnergySharingScreenView();
-  //   super.dispose();
-  // }
 }

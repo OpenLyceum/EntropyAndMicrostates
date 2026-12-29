@@ -13,11 +13,23 @@
  * quantum instead would treat quanta as distinguishable and bias the result.)
  */
 
-import { BooleanProperty, Emitter, NumberProperty, Property } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  createObservableArray,
+  Emitter,
+  NumberProperty,
+  type ObservableArray,
+  Property,
+} from "scenerystack/axon";
 import { Random, Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { TimeSpeed } from "scenerystack/scenery-phet";
-import { einsteinMultiplicity, lnEinsteinMultiplicity, splitProbabilities } from "../../common/model/Multiplicity.js";
+import {
+  einsteinMultiplicity,
+  lnEinsteinMultiplicity,
+  mostProbableSplits,
+  splitProbabilities,
+} from "../../common/model/Multiplicity.js";
 import { TimeModel } from "../../common/TimeModel.js";
 import {
   ENERGY_SHARING_SEED,
@@ -27,7 +39,16 @@ import {
   OSCILLATOR_COUNT_RANGE,
   QUANTA_DEFAULT,
   QUANTA_RANGE,
+  SPLIT_CHECKS_CAPACITY,
 } from "../../EntropyAndMicrostatesConstants.js";
+
+/** A split the student checked while hunting for the most probable one. */
+export type SplitCheck = {
+  readonly quantaA: number;
+  /** Ω_A Ω_B for that split. */
+  readonly product: number;
+  readonly mostProbable: boolean;
+};
 
 /**
  * A uniformly random way to put `quanta` quanta in `oscillators` oscillators:
@@ -76,7 +97,15 @@ export class EnergySharingModel implements TModel {
     numberType: "Integer",
   });
   /** Quanta in solid A. Setting it by hand spreads that many quanta at random over A. */
-  public readonly quantaAProperty: NumberProperty;
+  public readonly quantaAProperty = new NumberProperty(QUANTA_DEFAULT, {
+    range: QUANTA_RANGE,
+    numberType: "Integer",
+  });
+  /** The values q_A can take now, 0…q. */
+  public readonly quantaARangeProperty = new Property(new Range(0, QUANTA_DEFAULT));
+
+  /** Splits checked so far, oldest first; the probabilities can be shown once there is one. */
+  public readonly checks: ObservableArray<SplitCheck> = createObservableArray();
 
   /** Whether the probability of every split, Ω_A Ω_B / Ω_total, is drawn over the visits. */
   public readonly showProbabilitiesProperty = new BooleanProperty(false);
@@ -97,10 +126,6 @@ export class EnergySharingModel implements TModel {
   private exchanging = false;
 
   public constructor() {
-    this.quantaAProperty = new NumberProperty(QUANTA_DEFAULT, {
-      numberType: "Integer",
-      range: new Range(0, QUANTA_DEFAULT),
-    });
     this.visitTallyProperty = new Property<readonly number[]>([]);
     this.quantaAProperty.lazyLink((quantaA) => {
       if (!this.exchanging) {
@@ -162,6 +187,24 @@ export class EnergySharingModel implements TModel {
     return this.visitTallyProperty.value.map((count) => (steps > 0 ? count / steps : 0));
   }
 
+  /** Record the current split as a guess at the most probable one. */
+  public checkSplit(): SplitCheck {
+    const check: SplitCheck = {
+      quantaA: this.quantaA,
+      product: this.product,
+      mostProbable: mostProbableSplits(
+        this.oscillatorsAProperty.value,
+        this.oscillatorsBProperty.value,
+        this.totalQuanta,
+      ).includes(this.quantaA),
+    };
+    this.checks.push(check);
+    while (this.checks.length > SPLIT_CHECKS_CAPACITY) {
+      this.checks.shift();
+    }
+    return check;
+  }
+
   /** One exchange attempt between a random ordered pair of distinct oscillators. */
   public exchangeOnce(): void {
     this.exchangeMany(1);
@@ -192,8 +235,8 @@ export class EnergySharingModel implements TModel {
       }
       tally[quantaA] = (tally[quantaA] ?? 0) + 1;
     }
-    this.visitTallyProperty.value = tally;
     this.stepCountProperty.value += count;
+    this.visitTallyProperty.value = tally;
     this.exchanging = true;
     this.quantaAProperty.value = quantaA;
     this.exchanging = false;
@@ -209,6 +252,7 @@ export class EnergySharingModel implements TModel {
   public reset(): void {
     this.timer.reset();
     this.showProbabilitiesProperty.reset();
+    this.checks.clear();
     this.oscillatorsAProperty.reset();
     this.oscillatorsBProperty.reset();
     this.totalQuantaProperty.reset();
@@ -243,6 +287,8 @@ export class EnergySharingModel implements TModel {
     this.oscillatorsBProperty.dispose();
     this.totalQuantaProperty.dispose();
     this.quantaAProperty.dispose();
+    this.quantaARangeProperty.dispose();
+    this.checks.dispose();
     this.showProbabilitiesProperty.dispose();
     this.visitTallyProperty.dispose();
     this.stepCountProperty.dispose();
@@ -253,17 +299,14 @@ export class EnergySharingModel implements TModel {
   private rebuild(): void {
     const quanta = this.totalQuanta;
     this.exchanging = true;
-    // Keep the value inside the range at every moment while both change.
-    if (quanta >= this.quantaAProperty.value) {
-      this.quantaAProperty.rangeProperty.value = new Range(0, quanta);
-      this.quantaAProperty.value = quanta;
-    } else {
-      this.quantaAProperty.value = quanta;
-      this.quantaAProperty.rangeProperty.value = new Range(0, quanta);
-    }
+    this.quantaARangeProperty.value = new Range(0, quanta);
+    this.quantaAProperty.value = quanta;
     this.exchanging = false;
-    this.distribute(quanta);
+    this.checks.clear();
+    this.showProbabilitiesProperty.value = false;
+    // Tallies first, so a view redrawn on the emitter shows them already cleared.
     this.clearTallies();
+    this.distribute(quanta);
   }
 
   /** Spread quantaA quanta at random over A and the rest over B. */

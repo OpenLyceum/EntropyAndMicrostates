@@ -6,7 +6,6 @@
  */
 
 import { DerivedProperty } from "scenerystack/axon";
-import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -18,16 +17,16 @@ export class FreeExpansionScreenSummaryContent extends ScreenSummaryContent {
     const currentDetailsProperty = new DerivedProperty(
       [
         model.expandedProperty,
-        model.sampleCountProperty,
+        model.wholeSecondsProperty,
         model.particleCountAProperty,
         model.particleCountBProperty,
         a11y.readyDetailsPatternStringProperty,
         a11y.expandedDetailsPatternStringProperty,
       ],
-      (expanded, _samples, countA, countB, readyPattern, expandedPattern) =>
+      (expanded, seconds, countA, countB, readyPattern, expandedPattern) =>
         expanded
           ? StringUtils.fillIn(expandedPattern, {
-              time: toFixed(model.expansionTimeProperty.value, 0),
+              time: seconds,
               leftA: model.boxA.leftCount(),
               leftB: model.boxB.leftCount(),
               countA,

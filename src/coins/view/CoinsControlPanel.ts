@@ -55,7 +55,7 @@ export class CoinsControlPanel extends EntropyAndMicrostatesPanel {
       },
     );
     const clearButton = createPushButton(
-      strings.clearTalliesStringProperty,
+      StringManager.getInstance().getCommonStrings().clearTalliesStringProperty,
       a11y.controls.clearTalliesHelpStringProperty,
       () => {
         model.clearTallies();

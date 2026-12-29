@@ -79,6 +79,14 @@ export class FreeExpansionModel implements TModel {
   /** Samples taken after the transient, the same for both boxes. */
   public readonly sampleCountProperty = new NumberProperty(0, { numberType: "Integer" });
   public readonly statisticsReadyProperty: TReadOnlyProperty<boolean>;
+  /**
+   * Whether the verdict can be shown: enough samples, and the measured order of the
+   * two standard deviations agrees with the expected one. Correlated samples can
+   * briefly show the reverse order; once shown, the verdict stays until a restart.
+   */
+  public readonly verdictReadyProperty = new BooleanProperty(false);
+  /** Whole seconds since the partitions were removed, for descriptions that should not update every frame. */
+  public readonly wholeSecondsProperty: TReadOnlyProperty<number>;
 
   public readonly statisticsA = new FluctuationStatistics();
   public readonly statisticsB = new FluctuationStatistics();
@@ -105,6 +113,7 @@ export class FreeExpansionModel implements TModel {
       [this.sampleCountProperty],
       (samples) => samples >= EXPANSION_MIN_SAMPLES,
     );
+    this.wholeSecondsProperty = new DerivedProperty([this.expansionTimeProperty], (time) => Math.floor(time));
     this.particleCountAProperty.lazyLink(() => this.restart());
     this.particleCountBProperty.lazyLink(() => this.restart());
     this.expandedProperty.lazyLink((expanded) => {
@@ -117,6 +126,14 @@ export class FreeExpansionModel implements TModel {
 
   public get answer(): FluctuationPrediction {
     return expectedAnswer(this.particleCountAProperty.value, this.particleCountBProperty.value);
+  }
+
+  /** Whether the measured standard deviations are in the expected order. */
+  public measuredOrderAgrees(): boolean {
+    const sigmaA = this.statisticsA.standardDeviation;
+    const sigmaB = this.statisticsB.standardDeviation;
+    const answer = this.answer;
+    return answer === "A" ? sigmaA > sigmaB : answer === "B" ? sigmaB > sigmaA : true;
   }
 
   /** Remove both partitions at once and lock in the prediction. */
@@ -136,6 +153,7 @@ export class FreeExpansionModel implements TModel {
     this.boxA = this.newBox(this.particleCountAProperty.value);
     this.boxB = this.newBox(this.particleCountBProperty.value);
     this.expandedProperty.value = false;
+    this.verdictReadyProperty.reset();
     this.lockedPredictionProperty.reset();
     this.expansionTimeProperty.reset();
     this.statisticsA.clear();
@@ -204,6 +222,8 @@ export class FreeExpansionModel implements TModel {
     this.expansionTimeProperty.dispose();
     this.showTheoryProperty.dispose();
     this.statisticsReadyProperty.dispose();
+    this.verdictReadyProperty.dispose();
+    this.wholeSecondsProperty.dispose();
     this.sampleCountProperty.dispose();
     this.movedEmitter.dispose();
     this.sampledEmitter.dispose();
@@ -227,6 +247,9 @@ export class FreeExpansionModel implements TModel {
       this.statisticsA.add(leftA, this.boxA.count);
       this.statisticsB.add(leftB, this.boxB.count);
       this.sampleCountProperty.value++;
+      if (this.statisticsReadyProperty.value && this.measuredOrderAgrees()) {
+        this.verdictReadyProperty.value = true;
+      }
     }
     this.sampledEmitter.emit();
   }

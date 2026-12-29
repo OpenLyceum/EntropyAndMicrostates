@@ -131,3 +131,18 @@ describe("TimeReversalModel", () => {
     model.dispose();
   });
 });
+
+describe("TimeReversalModel nudge", () => {
+  it("records the nudge given at the reversal, not a later slider value", () => {
+    const model = new TimeReversalModel();
+    model.nudgeExponentProperty.value = -9;
+    model.stepOnce(0.5);
+    model.reverse();
+    model.nudgeExponentProperty.value = -3;
+    for (let i = 0; i < 100 && model.phaseProperty.value !== "returned"; i++) {
+      model.stepOnce(1 / 60);
+    }
+    expect(model.lastTrial?.nudgeExponent).toBe(-9);
+    model.dispose();
+  });
+});
