@@ -136,6 +136,16 @@ export class TimeReversalModel implements TModel {
     return this.trials.length > 0 ? (this.trials[this.trials.length - 1] as ReversalTrial) : null;
   }
 
+  /** Time of the latest reversal, T (s); 0 before any reversal. */
+  public get reversalTimeValue(): number {
+    return this.reversalTime;
+  }
+
+  /** Simulation time left before the copies reach 2T (s); 0 unless running back. */
+  public get remainingReturnTime(): number {
+    return this.phaseProperty.value === "returning" ? 2 * this.reversalTime - this.timeProperty.value : 0;
+  }
+
   /** Reverse both copies now; the nudged copy also has its tagged disk turned. */
   public reverse(): void {
     if (this.phaseProperty.value !== "forward" || this.timeProperty.value <= 0) {
@@ -190,17 +200,19 @@ export class TimeReversalModel implements TModel {
       return;
     }
     let h = Math.min(dt, 0.25);
-    const returning = this.phaseProperty.value === "returning";
-    if (returning) {
-      // Land exactly on 2T.
-      h = Math.min(h, 2 * this.reversalTime - this.timeProperty.value);
+    // Land exactly on 2T: a step that reaches it is shortened to end there, and the
+    // return is finished by that step, not by comparing sums of floating-point times.
+    const toGo = 2 * this.reversalTime - this.timeProperty.value;
+    const landing = this.phaseProperty.value === "returning" && h >= toGo;
+    if (landing) {
+      h = Math.max(0, toGo);
     }
     this.exact.advance(h);
     this.nudged.advance(h);
     this.timer.advance(h);
     this.timeProperty.value += h;
     this.collisionCountProperty.value = this.exact.collisionCount;
-    if (returning && this.timeProperty.value >= 2 * this.reversalTime) {
+    if (landing) {
       this.finishReturn();
     }
     this.movedEmitter.emit();

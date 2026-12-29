@@ -88,7 +88,34 @@
     "mostProbable": "most probable",
     "notMostProbable": "not the most probable"
   },
+  "timeReversal": {
+    "exactTitle": "Exact reversal",
+    "nudgedTitlePattern": "Nudged reversal: one disk turned by 10<sup>{{exponent}}</sup> rad",
+    "leftPattern": "Left half: {{left}} of {{count}}",
+    "diskCount": "Disks",
+    "nudge": "Nudge exponent",
+    "nudgeValuePattern": "10<sup>{{value}}</sup> rad",
+    "reverse": "Reverse Velocities",
+    "showStart": "Show starting positions",
+    "timePattern": "Time: {{time}} s",
+    "collisionsPattern": "Collisions: {{count}}",
+    "forwardStatus": "Running forward. Reverse the velocities whenever you like.",
+    "returningPattern": "Running back: {{remaining}} s to go.",
+    "returnedStatus": "Back at time 2T.",
+    "errorExactPattern": "Exact return error: {{value}} disk diameters",
+    "errorNudgedPattern": "Nudged return error: {{value}} disk diameters",
+    "trialsHeading": "Trials",
+    "trialHeader": "T (s)",
+    "collisionsHeader": "Collisions",
+    "nudgeHeader": "Nudge (rad)",
+    "exactHeader": "Exact error",
+    "nudgedHeader": "Nudged error",
+    "errorUnits": "Errors are in disk diameters."
+  },
   "a11y": {
+    "common": {
+      "scientificPattern": "{{mantissa}} times 10 to the power {{exponent}}"
+    },
     "coins": {
       "screenSummary": {
         "playArea": "A row of coins sits above a table that lists every microstate, grouped into columns by number of heads. A bar chart shows how often each number of heads came up.",
@@ -166,16 +193,26 @@
     },
     "timeReversal": {
       "screenSummary": {
-        "playArea": "The play area shows the main simulation content.",
-        "controlArea": "The control area has a Reset All button that returns the simulation to its starting state.",
-        "interactionHint": "Explore the simulation by interacting with its controls."
+        "playArea": "Two copies of the same gas of hard disks start with every disk in the left half. Both run forward; when the velocities are reversed, the exact copy has every velocity reversed and the nudged copy also has one disk turned by a tiny angle. A table records how close each copy came back to its start.",
+        "controlArea": "Controls set the number of disks and the size of the nudge, reverse the velocities, restart from the same state and show the starting positions. Time controls run both copies.",
+        "interactionHint": "Play, reverse the velocities, and compare how well the two copies return. Try reversing later."
       },
-      "currentDetails": "The simulation is in its initial state.",
+      "forwardDetailsPattern": "{{count}} disks have run forward for {{time}} seconds with {{collisions}} collisions. {{left}} of them are in the left half.",
+      "returningDetailsPattern": "Velocities reversed at {{reversal}} seconds. The copies are running back; {{remaining}} seconds to go.",
+      "returnedDetailsPattern": "Both copies are back at time 2T. The exact copy missed its start by {{exact}} disk diameters, the nudged copy by {{nudged}}.",
       "controls": {
-        "resetAllHelp": "Returns the simulation to its starting state."
+        "diskCountHelp": "Sets the number of disks. Changing it makes a new starting state.",
+        "nudgeHelp": "Sets the angle, 10 to the power n radians, that one disk's velocity is turned in the nudged copy at the reversal.",
+        "reverseHelp": "Reverses every velocity in both copies now; the nudged copy also gets its nudge.",
+        "restartHelp": "Returns both copies to the same starting state.",
+        "showStartHelp": "Outlines where every disk started.",
+        "resetAllHelp": "Returns the gas, the settings and the trials to their starting state."
       },
       "responses": {
-        "resetAll": "Simulation reset to its initial state."
+        "reversed": "Velocities reversed. Both copies are running back.",
+        "returnedPattern": "Back at time 2T. The exact copy missed its start by {{exact}} disk diameters; the nudged copy by {{nudged}}.",
+        "restarted": "Both copies are back at the starting state.",
+        "resetAll": "Gas reset."
       }
     }
   },

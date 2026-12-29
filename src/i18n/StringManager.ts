@@ -119,9 +119,19 @@ export class StringManager {
     return stringProperties.energySharing;
   }
 
+  /** Visible labels for the Time Reversal screen. */
+  public getTimeReversalStrings() {
+    return stringProperties.timeReversal;
+  }
+
   /** Accessibility strings for every screen, one group per screen key. */
   public getA11yStrings() {
     return stringProperties.a11y;
+  }
+
+  /** Accessibility strings shared by several screens. */
+  public getCommonA11yStrings() {
+    return stringProperties.a11y.common;
   }
 
   /** Accessibility strings for the Coins screen. */

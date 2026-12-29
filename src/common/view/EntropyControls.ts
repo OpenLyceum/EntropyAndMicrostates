@@ -32,6 +32,8 @@ export type NumberControlSpec = {
   /** Pattern with a {{value}} placeholder, e.g. "{{value}} m/s". */
   valuePattern?: TReadOnlyProperty<string>;
   helpText: TReadOnlyProperty<string>;
+  /** Whether valuePattern contains RichText markup such as <sup>. */
+  useRichText?: boolean;
   /** Values the slider may take now, when narrower than `range`. */
   enabledRangeProperty?: TReadOnlyProperty<Range>;
 };
@@ -51,6 +53,7 @@ export function createNumberControl(spec: NumberControlSpec): NumberControl {
       numberDisplayOptions: {
         decimalPlaces: spec.decimalPlaces,
         ...(spec.valuePattern ? { valuePattern: spec.valuePattern } : {}),
+        useRichText: spec.useRichText ?? false,
         textOptions: { font: FONTS.READOUT },
         maxWidth: PANEL_CONTENT_WIDTH * 0.4,
       },

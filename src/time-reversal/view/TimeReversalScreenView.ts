@@ -1,163 +1,188 @@
 /**
  * TimeReversalScreenView.ts
  *
- * The top-level view for the simulation screen.
- *
- * All visual nodes are added here. Follow these conventions:
- *   - Use this.layoutBounds for positioning (never magic pixel values)
- *   - Keep a ResetAllButton that calls model.reset() and this.reset()
- *   - Override step(dt) for frame-by-frame animation
- *
- * ── Adding content ────────────────────────────────────────────────────────────
- * 1. Create Node subclasses in separate files (e.g. EntropyAndMicrostatesControlPanel.ts)
- * 2. Instantiate them here and call this.addChild(...)
- * 3. Link them to model properties:
- *      model.isRunningProperty.link( isRunning => { ... } );
- *
- * ── Layout bounds ─────────────────────────────────────────────────────────────
- * SceneryStack uses a virtual 1024×618 coordinate space by default.
- * this.layoutBounds gives you the full rectangle; use it for alignment:
- *   center, minX, maxX, minY, maxY, width, height
+ * The exact and nudged copies on the left, time, collisions, status and the
+ * trials table in the middle, controls on the right, time controls and Reset All
+ * at the bottom.
  */
 
+import { BooleanProperty, DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { Node, Rectangle } from "scenerystack/scenery";
-import { ResetAllButton } from "scenerystack/scenery-phet";
+import { StringUtils } from "scenerystack/phetcommon";
+import { Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/EntropyAndMicrostatesButtonOptions.js";
+import {
+  FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
+  FLAT_RESET_ALL_BUTTON_OPTIONS,
+  TIME_CONTROL_SPEED_RADIO_OPTIONS,
+} from "../../common/EntropyAndMicrostatesButtonOptions.js";
+import { formatSpoken, formatValue } from "../../common/view/formatNumber.js";
 import EntropyAndMicrostatesColors from "../../EntropyAndMicrostatesColors.js";
-import { SCREEN_VIEW_MARGIN } from "../../EntropyAndMicrostatesConstants.js";
+import { CLEAN_RETURN_TOLERANCE, FONTS, SCREEN_VIEW_MARGIN } from "../../EntropyAndMicrostatesConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { TimeReversalModel } from "../model/TimeReversalModel.js";
+import { DiskBoxNode } from "./DiskBoxNode.js";
+import { TimeReversalControlPanel } from "./TimeReversalControlPanel.js";
 import { TimeReversalScreenSummaryContent } from "./TimeReversalScreenSummaryContent.js";
+import { TrialsTableNode } from "./TrialsTableNode.js";
+
+const BOX_WIDTH = 330;
+const MIDDLE_WIDTH = 380;
 
 export type TimeReversalScreenViewOptions = ScreenViewOptions;
 
 export class TimeReversalScreenView extends ScreenView {
+  /** View-only: whether the starting positions are outlined. */
+  private readonly showStartProperty = new BooleanProperty(true);
+
   public constructor(model: TimeReversalModel, providedOptions?: TimeReversalScreenViewOptions) {
-    // ── Accessibility: screen summary ───────────────────────────────────────────
-    // The screen summary is the first thing a screen-reader user encounters. It
-    // is registered here, in the ScreenView's super() options, so every sim wires
-    // it the same way. See TimeReversalScreenSummaryContent for the four content regions.
     const options = optionize<TimeReversalScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      {
-        screenSummaryContent: new TimeReversalScreenSummaryContent(model),
-      },
+      { screenSummaryContent: new TimeReversalScreenSummaryContent(model) },
       providedOptions,
     );
     super(options);
 
-    // ── Background ────────────────────────────────────────────────────────────
-    // A full-screen rectangle that follows the active color profile.
-    // Replace or remove once you add real content.
-    const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
-      fill: EntropyAndMicrostatesColors.backgroundColorProperty,
-    });
-    this.addChild(backgroundRect);
-
-    // ── Accessibility: per-control names, help text, and context responses ──────
-    // EVERY interactive node must carry an `accessibleName` (and an
-    // `accessibleHelpText` where useful), sourced from the StringManager `a11y`
-    // string group — never a hard-coded English literal. Sun/scenery-phet controls
-    // (NumberControl, Checkbox, ComboBox, AquaRadioButtonGroup, …) accept these as
-    // options; a draggable plain Node needs `tagName: "div", focusable: true` too.
-    // Announce the outcome of main interactions via `accessibleContextResponse*`
-    // options, `addAccessibleContextResponse(...)`, or slider
-    // `pdomCreateContextResponseAlert` (reuse an `Utterance` for repeated alerts).
+    const strings = StringManager.getInstance().getTimeReversalStrings();
     const a11y = StringManager.getInstance().getTimeReversalA11yStrings();
 
-    // Example (uncomment and adapt when you add a real control; add the
-    // `a11y.<screen>.controls.startButton*` and `responses.*` strings to every
-    // strings_*.json first):
-    //
-    //   const startButton = new RectangularPushButton({
-    //     ...FLAT_RECTANGULAR_BUTTON_OPTIONS, // flat appearance, not SceneryStack's default 3-D look
-    //     content: someIcon,
-    //     listener: () => {
-    //       model.start();
-    //       startButton.addAccessibleContextResponse(a11y.responses.startedStringProperty);
-    //     },
-    //     accessibleName: a11y.controls.startButtonStringProperty,
-    //     accessibleHelpText: a11y.controls.startButtonHelpStringProperty,
-    //   });
-    //   this.addChild(startButton);
+    this.addChild(
+      new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
+        fill: EntropyAndMicrostatesColors.backgroundColorProperty,
+      }),
+    );
 
-    // ── Reset All button ──────────────────────────────────────────────────────
-    // Always position at bottom-right (PhET convention).
+    const nudgedTitleProperty = new PatternStringProperty(strings.nudgedTitlePatternStringProperty, {
+      exponent: new DerivedProperty([model.nudgeExponentProperty], (exponent) =>
+        exponent < 0 ? `\u2212${-exponent}` : `${exponent}`,
+      ),
+    });
+    const boxes = new VBox({
+      spacing: 16,
+      align: "left",
+      children: [
+        new DiskBoxNode(model, () => model.exact, strings.exactTitleStringProperty, this.showStartProperty, BOX_WIDTH),
+        new DiskBoxNode(model, () => model.nudged, nudgedTitleProperty, this.showStartProperty, BOX_WIDTH),
+      ],
+      left: SCREEN_VIEW_MARGIN,
+      top: SCREEN_VIEW_MARGIN,
+    });
+
+    // ── Status ────────────────────────────────────────────────────────────────
+    const readoutOptions = {
+      font: FONTS.READOUT,
+      fill: EntropyAndMicrostatesColors.textColorProperty,
+      maxWidth: MIDDLE_WIDTH,
+    };
+    const timeText = new Text(
+      new PatternStringProperty(strings.timePatternStringProperty, {
+        time: new DerivedProperty([model.timeProperty], (time) => toFixed(time, 2)),
+      }),
+      readoutOptions,
+    );
+    const collisionsText = new Text(
+      new PatternStringProperty(strings.collisionsPatternStringProperty, { count: model.collisionCountProperty }),
+      readoutOptions,
+    );
+    const statusText = new RichText("", {
+      font: FONTS.STATUS,
+      fill: EntropyAndMicrostatesColors.accentColorProperty,
+      lineWrap: MIDDLE_WIDTH,
+    });
+    const exactErrorText = new RichText("", readoutOptions);
+    const nudgedErrorText = new RichText("", readoutOptions);
+    Multilink.multilink(
+      [
+        model.phaseProperty,
+        model.timeProperty,
+        strings.forwardStatusStringProperty,
+        strings.returningPatternStringProperty,
+        strings.returnedStatusStringProperty,
+        strings.errorExactPatternStringProperty,
+        strings.errorNudgedPatternStringProperty,
+      ],
+      (phase, _time, forward, returningPattern, returned, exactPattern, nudgedPattern) => {
+        statusText.string =
+          phase === "forward"
+            ? forward
+            : phase === "returning"
+              ? StringUtils.fillIn(returningPattern, { remaining: toFixed(model.remainingReturnTime, 1) })
+              : returned;
+        const trial = phase === "returned" ? model.lastTrial : null;
+        exactErrorText.visible = trial !== null;
+        nudgedErrorText.visible = trial !== null;
+        if (trial) {
+          exactErrorText.string = StringUtils.fillIn(exactPattern, { value: formatValue(trial.exactError, 2) });
+          nudgedErrorText.string = StringUtils.fillIn(nudgedPattern, { value: formatValue(trial.nudgedError, 2) });
+          exactErrorText.fill =
+            trial.exactError < CLEAN_RETURN_TOLERANCE
+              ? EntropyAndMicrostatesColors.successColorProperty
+              : EntropyAndMicrostatesColors.warningColorProperty;
+          nudgedErrorText.fill =
+            trial.nudgedError < CLEAN_RETURN_TOLERANCE
+              ? EntropyAndMicrostatesColors.successColorProperty
+              : EntropyAndMicrostatesColors.warningColorProperty;
+        }
+      },
+    );
+
+    const controlPanel = new TimeReversalControlPanel(model, this.showStartProperty);
+    controlPanel.right = this.layoutBounds.maxX - SCREEN_VIEW_MARGIN;
+    controlPanel.top = SCREEN_VIEW_MARGIN;
+
+    const trialsTable = new TrialsTableNode(model, MIDDLE_WIDTH);
+    const middle = new VBox({
+      align: "left",
+      spacing: 8,
+      children: [timeText, collisionsText, statusText, exactErrorText, nudgedErrorText, trialsTable],
+      excludeInvisibleChildrenFromBounds: false,
+      left: boxes.right + 20,
+      top: SCREEN_VIEW_MARGIN,
+    });
+
+    // Announce both return errors when the copies land at 2T.
+    model.trials.addItemAddedListener((trial) => {
+      trialsTable.addAccessibleContextResponse(
+        StringUtils.fillIn(a11y.responses.returnedPatternStringProperty, {
+          exact: formatSpoken(trial.exactError, 2),
+          nudged: formatSpoken(trial.nudgedError, 2),
+        }),
+      );
+    });
+
+    // Nothing is left to run once the copies are back; Restart starts over.
+    const canRunProperty = new DerivedProperty([model.phaseProperty], (phase) => phase !== "returned");
+    const timeControl = new TimeControlNode(model.timer.isPlayingProperty, {
+      ...TIME_CONTROL_SPEED_RADIO_OPTIONS,
+      timeSpeedProperty: model.timer.timeSpeedProperty,
+      timeSpeeds: [...model.timer.timeSpeeds],
+      enabledProperty: canRunProperty,
+      playPauseStepButtonOptions: {
+        ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
+        stepForwardButtonOptions: {
+          ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepForwardButtonOptions,
+          listener: () => model.stepOnce(1 / 30),
+        },
+      },
+      centerX: middle.centerX,
+      bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
+    });
+
     const resetAllButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       accessibleHelpText: a11y.controls.resetAllHelpStringProperty,
       accessibleContextResponse: a11y.responses.resetAllStringProperty,
       listener: () => {
+        this.interruptSubtreeInput();
         model.reset();
-        this.reset();
+        this.showStartProperty.reset();
       },
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
-    this.addChild(resetAllButton);
 
-    // ── Accessibility: keyboard / reading traversal order ───────────────────────
-    // Make the parallel DOM (Tab order and screen-reader reading order)
-    // deterministic and independent of child z-order. ScreenView throws if you
-    // set pdomOrder on itself, so add a lightweight wrapper Node that "borrows"
-    // the interactive nodes in the order a user should reach them — Reset All
-    // last. Non-interactive decoration (background, placeholder) is omitted.
-    this.addChild(
-      new Node({
-        pdomOrder: [
-          // TODO: add the sim's interactive nodes here, in traversal order
-          resetAllButton,
-        ],
-      }),
-    );
+    this.children = [...this.children, boxes, middle, controlPanel, timeControl, resetAllButton];
+    this.addChild(new Node({ pdomOrder: [...controlPanel.focusOrder, timeControl, resetAllButton] }));
   }
-
-  /**
-   * Resets view-side state (animations, panel visibility, etc.).
-   * Called by the Reset All button listener.
-   */
-  public reset(): void {
-    // TODO: reset any view-side state here
-  }
-
-  /**
-   * Steps the view forward by dt seconds for animation.
-   * @param _dt - elapsed time in seconds
-   */
-  public override step(_dt: number): void {
-    // TODO: implement animation updates here
-  }
-
-  // ── Accessibility / listeners: dispose ─────────────────────────────────────
-  // ScreenView is `isDisposable: false` and lives for the whole sim, so this
-  // class rarely needs dispose(). Child Nodes (and a live currentDetails
-  // DerivedProperty you own on a short-lived object) do. When you add
-  // DerivedProperty / Multilink / Property.link against model state, keep the
-  // references and tear them down — forks copy what they see. Pattern:
-  //
-  // private readonly disposeTimeReversalScreenView: () => void;
-  //
-  // // in the constructor, after creating the listeners:
-  // const statusMultilink = Multilink.multilink(
-  //   [model.someProperty, model.otherProperty],
-  //   (a, b) => { /* update view from model */ },
-  // );
-  // const detailsProperty = new DerivedProperty(
-  //   [model.stateProperty],
-  //   (state) => `State: ${state}`,
-  // ); // → pass as currentDetailsContent in TimeReversalScreenSummaryContent
-  // const onExternal = (v: number) => { /* … */ };
-  // model.externalProperty.link(onExternal); // Property you do NOT own
-  //
-  // this.disposeTimeReversalScreenView = () => {
-  //   statusMultilink.dispose();                 // Multilink you created
-  //   detailsProperty.dispose();                 // DerivedProperty you created
-  //   model.externalProperty.unlink(onExternal); // undo external link
-  // };
-  //
-  // public override dispose(): void {
-  //   this.disposeTimeReversalScreenView();
-  //   super.dispose();
-  // }
 }

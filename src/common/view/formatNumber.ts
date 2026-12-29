@@ -6,7 +6,7 @@
  * Results contain <sup> markup, so show them in RichText.
  */
 
-import { toFixed } from "scenerystack/dot";
+import { roundSymmetric, toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { StringManager } from "../../i18n/StringManager.js";
 
@@ -40,4 +40,17 @@ export function formatCount(value: number): string {
 export function formatValue(value: number, digits: number): string {
   const magnitude = Math.abs(value);
   return value === 0 || (magnitude >= 1e-3 && magnitude < 1e3) ? toFixed(value, digits) : formatScientific(value, 1);
+}
+
+/** Like {@link formatValue}, but in words a screen reader can speak, with no markup. */
+export function formatSpoken(value: number, digits: number): string {
+  const magnitude = Math.abs(value);
+  if (value === 0 || (magnitude >= 1e-3 && magnitude < 1e6)) {
+    return magnitude >= 1e3 ? `${roundSymmetric(value)}` : toFixed(value, digits);
+  }
+  const exponent = Math.floor(Math.log10(magnitude));
+  return StringUtils.fillIn(StringManager.getInstance().getCommonA11yStrings().scientificPatternStringProperty, {
+    mantissa: toFixed(value / 10 ** exponent, 1),
+    exponent,
+  });
 }

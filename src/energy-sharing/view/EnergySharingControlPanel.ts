@@ -11,6 +11,7 @@ import type { Node } from "scenerystack/scenery";
 import { EntropyAndMicrostatesPanel } from "../../common/EntropyAndMicrostatesPanel.js";
 import { createPushButton } from "../../common/view/createPushButton.js";
 import { createCheckbox, createNumberControl, panelColumn } from "../../common/view/EntropyControls.js";
+import { formatSpoken } from "../../common/view/formatNumber.js";
 import { CONTROL_PANEL_WIDTH } from "../../EntropyAndMicrostatesConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EnergySharingModel } from "../model/EnergySharingModel.js";
@@ -64,7 +65,7 @@ export class EnergySharingControlPanel extends EntropyAndMicrostatesPanel {
             check.mostProbable
               ? a11y.responses.checkedMostPatternStringProperty
               : a11y.responses.checkedNotPatternStringProperty,
-            { quantaA: check.quantaA, product: check.product },
+            { quantaA: check.quantaA, product: formatSpoken(check.product, 0) },
           ),
         );
       },

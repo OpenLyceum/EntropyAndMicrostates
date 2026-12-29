@@ -132,6 +132,23 @@ describe("TimeReversalModel", () => {
   });
 });
 
+describe("TimeReversalModel landing", () => {
+  it("finishes the return for any frame lengths, even when the reversal time is a rounded sum", () => {
+    for (const frame of [1 / 30, 1 / 60, 0.07, 0.25]) {
+      const model = new TimeReversalModel();
+      for (let i = 0; i < 60; i++) {
+        model.stepOnce(1 / 30);
+      }
+      model.reverse();
+      for (let i = 0; i < 1000 && model.phaseProperty.value !== "returned"; i++) {
+        model.stepOnce(frame);
+      }
+      expect(model.phaseProperty.value).toBe("returned");
+      model.dispose();
+    }
+  });
+});
+
 describe("TimeReversalModel nudge", () => {
   it("records the nudge given at the reversal, not a later slider value", () => {
     const model = new TimeReversalModel();

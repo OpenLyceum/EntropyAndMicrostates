@@ -1,40 +1,59 @@
 /**
  * TimeReversalScreenSummaryContent.ts
  *
- * The accessible screen summary read by screen readers (SceneryStack's
- * Interactive Description). It appears at the top of the parallel DOM and gives
- * a non-visual user a way to orient themselves and to re-read the simulation's
- * current state at any time.
- *
- * A summary has four regions (all optional, but provide at least the first
- * three in every sim for consistency across OpenLyceum):
- *   - playAreaContent       — what the play area contains
- *   - controlAreaContent    — what the controls do
- *   - currentDetailsContent — a LIVE paragraph describing current state
- *   - interactionHintContent — a short hint on how to get started
- *
- * ── Making "current details" live ─────────────────────────────────────────────
- * The template has no model state, so currentDetails is a static string. In a
- * real sim, build a DerivedProperty over the relevant model Properties and pass
- * it as `currentDetailsContent` so the paragraph updates as the sim runs.
- * See LunarLander/src/.../LunarLanderScreenSummaryContent.ts for the pattern.
- * If that DerivedProperty (or any Multilink) is owned by a short-lived object,
- * dispose it on teardown — see the commented dispose() stub in TimeReversalScreenView.
+ * Screen summary for Time Reversal, by phase: running forward, running back, or
+ * returned with both return errors.
  */
+
+import { DerivedProperty } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { formatSpoken } from "../../common/view/formatNumber.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { TimeReversalModel } from "../model/TimeReversalModel.js";
+import { leftHalfCount } from "./DiskBoxNode.js";
 
 export class TimeReversalScreenSummaryContent extends ScreenSummaryContent {
-  // `model` is unused in the template but kept in the signature so real sims can
-  // derive a live currentDetailsContent from it without changing call sites.
-  public constructor(_model: TimeReversalModel) {
+  public constructor(model: TimeReversalModel) {
     const a11y = StringManager.getInstance().getTimeReversalA11yStrings();
-
+    // Whole seconds, so the paragraph does not change on every frame.
+    const secondsProperty = new DerivedProperty([model.timeProperty], (time) => Math.floor(time));
+    const currentDetailsProperty = new DerivedProperty(
+      [
+        model.phaseProperty,
+        secondsProperty,
+        model.diskCountProperty,
+        a11y.forwardDetailsPatternStringProperty,
+        a11y.returningDetailsPatternStringProperty,
+        a11y.returnedDetailsPatternStringProperty,
+      ],
+      (phase, seconds, count, forwardPattern, returningPattern, returnedPattern) => {
+        const trial = model.lastTrial;
+        if (phase === "returned" && trial) {
+          return StringUtils.fillIn(returnedPattern, {
+            exact: formatSpoken(trial.exactError, 2),
+            nudged: formatSpoken(trial.nudgedError, 2),
+          });
+        }
+        if (phase === "returning") {
+          return StringUtils.fillIn(returningPattern, {
+            reversal: toFixed(model.reversalTimeValue, 1),
+            remaining: Math.ceil(model.remainingReturnTime),
+          });
+        }
+        return StringUtils.fillIn(forwardPattern, {
+          count,
+          time: seconds,
+          collisions: model.collisionCountProperty.value,
+          left: leftHalfCount(model.exact),
+        });
+      },
+    );
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
-      currentDetailsContent: a11y.currentDetailsStringProperty,
+      currentDetailsContent: currentDetailsProperty,
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
   }

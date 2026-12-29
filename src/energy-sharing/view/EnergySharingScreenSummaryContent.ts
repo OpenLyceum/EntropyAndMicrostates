@@ -8,6 +8,7 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { formatSpoken } from "../../common/view/formatNumber.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EnergySharingModel } from "../model/EnergySharingModel.js";
 
@@ -34,7 +35,7 @@ export class EnergySharingScreenSummaryContent extends ScreenSummaryContent {
           oscillatorsB,
           quantaA,
           quantaB: total - quantaA,
-          product: model.product,
+          product: formatSpoken(model.product, 0),
           steps,
         }),
     );
